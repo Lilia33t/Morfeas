@@ -1246,7 +1246,7 @@ check("v466: compression metronome on arrest checklists, 100-120/min",
 
 check("v467: paediatric status epilepticus per APLS 7th ed Fig 6.4",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
-    return String(run('(function(){ const c=CHECKLISTS_SHOWN.find(x=>x.id==="status_epilepticus_peds"); const t=c.stepsEn.join(); const a=CHECKLISTS_SHOWN.find(x=>x.id==="status_epilepticus").stepsEn.join(); return c.stepsEl.length===8 && c.stepsEn.length===8 && c.srcEn.includes("7th ed") && t.includes("lorazepam 0.1 mg/kg IV/IO (max 4 mg)") && t.includes("MAXIMUM 2 doses") && t.includes("levetiracetam 40 mg/kg IV/IO (max 3 g) over 5 min") && t.includes("phenytoin 20 mg/kg IV/IO (max 2 g) over 20 min") && t.includes("phenobarbital 20 mg/kg IV/IO (max 1 g)") && t.includes("ketamine 1\u20132 mg/kg") && a.includes("Status epilepticus (children)"); })()') === true); })(), "true");
+    return String(run('(function(){ const c=CHECKLISTS_SHOWN.find(x=>x.id==="status_epilepticus_peds"); const t=c.stepsEn.join(); const a=CHECKLISTS_SHOWN.find(x=>x.id==="status_epilepticus").stepsEn.join(); return c.stepsEl.length===9 && c.stepsEn.length===9 && c.srcEn.includes("7th ed") && t.includes("lorazepam 0.1 mg/kg IV/IO (max 4 mg)") && t.includes("MAXIMUM 2 doses") && t.includes("levetiracetam 40 mg/kg IV/IO (max 3 g) over 5 min") && t.includes("phenytoin 20 mg/kg IV/IO (max 2 g) over 20 min") && t.includes("phenobarbital 20 mg/kg IV/IO (max 1 g)") && t.includes("ketamine 1\u20132 mg/kg") && a.includes("Status epilepticus (children)"); })()') === true); })(), "true");
 
 check("v468: reader: speech text spells out units, routes, ranges, ratios",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
@@ -1494,8 +1494,8 @@ check("v500 F1-2 step lead: the auditor's examples carry no bold; headings such 
     if (L("cardiac_surgery_arrest", 5) !== "PEA:" || L("lvad_arrest", 7) !== "VF/VT:" || L("total_spinal", 2) !== "ABC:" || L("vfvt", 3) !== "\\u0391\\u03C0\\u03B9\\u03BD\\u03AF\\u03B4\\u03C9\\u03C3\\u03B7 \\u0391\\u039C\\u0395\\u03A3\\u0391:") bad.push("headings");
     if (stepLead("ERC 2025: x")[0] || stepLead("ESA/EBA: x")[0] || stepLead("AHA: x")[0] || stepLead("Max 12 mL/kg (ERC: x)")[0] || stepLead("a (b \\u2014 c) d")[0] || stepLead("CPR: x")[0] !== "CPR:") bad.push("rules");
     return bad.join(",") || "ok"; })()`), "ok");
-check("v500 F1-2 step lead: never inside a parenthesis, never longer than 60 characters, text still unchanged (736 steps)",
-  run(`(() => { let n = 0, bad = 0; CHECKLISTS.forEach(c => c.stepsEl.concat(c.stepsEn).forEach(s => { n++; const p = stepLead(s); if (p[0] + p[1] !== s) bad++; if (p[0].length > STEP_LEAD_MAX) bad++; if ((p[0].match(/\\(/g) || []).length > (p[0].match(/\\)/g) || []).length) bad++; })); return n + ":" + bad + ":" + STEP_LEAD_MAX; })()`), "736:0:60");
+check("v500 F1-2 step lead: never inside a parenthesis, never longer than 60 characters, text still unchanged (744 steps)",
+  run(`(() => { let n = 0, bad = 0; CHECKLISTS.forEach(c => c.stepsEl.concat(c.stepsEn).forEach(s => { n++; const p = stepLead(s); if (p[0] + p[1] !== s) bad++; if (p[0].length > STEP_LEAD_MAX) bad++; if ((p[0].match(/\\(/g) || []).length > (p[0].match(/\\)/g) || []).length) bad++; })); return n + ":" + bad + ":" + STEP_LEAD_MAX; })()`), "744:0:60");
 check("v500 F1-3 age: 1 to 23 months shown in years with at most two decimals; the stored value keeps its precision",
   run(`(() => { for (let m = 1; m <= 23; m++) { const stored = String(m / 12), shown = ageYearsShown(stored); if (shown.length > 4 || Math.abs(parseFloat(shown) - m / 12) > 0.005 || Math.round(parseFloat(stored) * 12 * 100) / 100 !== m) return "month " + m + ": " + shown; }
     return [ageYearsShown("45"), ageYearsShown("0.5"), ageYearsShown("1.25"), ageYearsShown(""), ageYearsShown("0.5833333333333334"), ageYearsShown("abc")].join("|"); })()`), "45|0.5|1.25||0.58|abc");
@@ -2626,6 +2626,55 @@ check("v544 Ε8-1 … Ε8-8 (el = en numbers in mh, last, hyperkalaemia; anaphyl
         /10 mL IV over 5 min \\(UKKA \\u00B7 ERC\\/RCUK 2025\\)/.test(hk) && !/5\\u201310 min \\(ERC\\)/.test(hk), /noradrenaline or vasopressin \\u2014 RCUK 2024/.test(an) && !/metaraminol/.test(an),
         ["mh", "last", "hyperkalaemia"].every(id => n(c(id).stepsEl.join(" ")) === n(c(id).stepsEn.join(" ")))].join(); })()`);
     return r + "|" + [T.includes('urine output (target >2 mL/kg/h, alkalinise the urine \\u2014 MHAUS \\u00B7 QRH 3-8 = ", /* @__PURE__ */ React.createElement(Dose, null, d(2, " mL/h"))'), !/48\\u201372 h per ERC/.test(T), T.includes("(noradrenaline or vasopressin \\u2014 RCUK 2024)") && !/metaraminol \\u2014 RCUK/.test(T)].join(); })(), "true,true,true,true,true,true,true,true,true|true,true,true");
+check("v545 Ε8-9 hypokalaemia: no K+ target number (ERC manual pp. 108–109 give none); 'Monitor K⁺ and adjust the replacement (ERC)' (el + en)",
+  run(`(() => { const c = CHECKLISTS.find(x => x.id === "hypokalaemia"); return [c.stepsEn.some(x => /^Monitor K\\u207A and adjust the replacement \\(ERC\\)/.test(x)), c.stepsEl.some(x => /^\\u03A0\\u03B1\\u03C1\\u03B1\\u03BA\\u03BF\\u03BB\\u03BF\\u03CD\\u03B8\\u03B7\\u03C3\\u03B7 K\\u207A/.test(x)), !/4 mmol\\/L/.test(c.stepsEn.join(" ") + c.stepsEl.join(" "))].join(); })()`), "true,true,true");
+// --- v545: auditor reports Ε8 supplement (Ε8-9), Ε9 (Ε9-1 … Ε9-6) and Ε9 APLS supplement (Ε9-7); author 01/12/2026 ---
+check("v545 Ε9-1 … Ε9-6: RSI videolaryngoscope first + gentle mask ventilation, Plan B without VL; O2 failure gas-driven ventilator/spare cylinder; adult status 3rd line >30 min NHS Highland; lacosamide after phenytoin; fire QRH 3-7 v.1 (2018) + incident report; delayed emergence physostigmine (el = en items)",
+  run(`(() => { const c = (id) => CHECKLISTS.find(x => x.id === id), j = (id) => c(id).stepsEn.join(" | ") + " | " + c(id).srcEn;
+    const ok = [/Gentle low-pressure mask ventilation if required \\(DAS 2025\\)/.test(j("rsi")) && /Intubate with a videolaryngoscope \\(first choice, DAS 2025\\)/.test(j("rsi")) && /Plan B ready: SGA, FONA kit/.test(j("rsi")) && !/VL,/.test(j("rsi")),
+      /Gas-driven ventilator \\u2192 manual ventilation \\(prolongs the cylinder\\) \\u00B7 lowest FiO\\u2082 that is adequate \\u00B7 check cylinder contents, always one spare \\(QRH 4-1\\)/.test(j("o2_failure")) && /4-1 Mains oxygen failure v\\.1 \\(2018\\)/.test(j("o2_failure")),
+      /Third line \\/ refractory \\(>30 min per NHS Highland \\u00B7 >40 min in other protocols\\)/.test(j("status_epilepticus")) && /if phenytoin \\(a sodium-channel blocker\\) has already been given \\(DGN\\)/.test(j("status_epilepticus")),
+      /QRH 3-7\\)$/.test(c("or_fire").stepsEn[c("or_fire").stepsEn.length - 2]) && /3-7, Patient fire v\\.1 \\(2018\\)/.test(c("or_fire").srcEn) && !/Fire \\(2023\\)/.test(c("or_fire").srcEl),
+      /physostigmine \\(central anticholinergic syndrome, per OpenAnesthesia\\)/.test(j("delayed_emergence"))];
+    const same = ["rsi", "o2_failure", "status_epilepticus", "or_fire", "delayed_emergence", "status_epilepticus_peds", "hypokalaemia"].every(id => c(id).stepsEl.length === c(id).stepsEn.length);
+    return ok.join(",") + "|" + same; })()`), "true,true,true,true,true|true");
+check("v545 Ε9-7 (APLS 7th, option β): glucose 10% 3 mL/kg, buccal 1–2 months 300 µg/kg (max 2.5 mg), midazolam infusion 100 µg/kg/h up to 1 mg/kg/h, pyridoxine <3 y, paraldehyde not in liver disease / not arachis oil; el = en numbers",
+  run(`(() => { const c = CHECKLISTS.find(x => x.id === "status_epilepticus_peds"), t = c.stepsEn.join(" | "), n = (s) => (s.match(/\\d+(?:\\.\\d+)?/g) || []).join(" ");
+    return [/hypoglycaemia: 10% glucose 3 mL\\/kg \\u2014 APLS 7th/.test(t), /1\\u20132 months 300 \\u00B5g\\/kg \\(max 2\\.5 mg\\) \\u00B7 3\\u201311 months 2\\.5 mg/.test(t), /midazolam infusion 100 \\u00B5g\\/kg\\/h, increase by 100 \\u00B5g\\/kg\\/h up to 1 mg\\/kg\\/h/.test(t) && /<3 years with chronic active epilepsy: pyridoxine trial/.test(t), /not in liver disease \\u00B7 not a solution in arachis oil/.test(t), /Drugs used in status epilepticus/.test(c.srcEn), n(c.stepsEl.join(" ")) === n(c.stepsEn.join(" "))].join(); })()`), "true,true,true,true,true,true");
+// --- v546: auditor report Ε10 (cardiac surgery tool); author 01/12/2026 «όλα α» ---
+check("v546 Ε10-2 … Ε10-8 cardiac surgery tool (el + en): TEE angles ASE/SCA 2013; heparin SmPC 300 U/kg, ACT 400–500 s; PH/RV labelled non-cardiac surgery with the 48–72 h window; iNO per INOmax SmPC; neutral TEE app wording; protamine vasectomy/infertility; usual-range notes on 4 drugs; adrenaline row unchanged",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\x([0-9A-Fa-f]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x), cnt = (x) => T.split(x).length - 1;
+    return [cnt("4-chamber (0–20°), 2-chamber (80–100°) (ASE/SCA 2013)") === 2 && !has("4-chamber (0°)"),
+      has("300 U/kg (SmPC) · in practice up to 400 · SmPC: ACT 400–500 s") && has("300 U/kg (SmPC) · στην πράξη έως 400 · SmPC: ACT 400–500 s"),
+      has("Pulmonary HTN / RV (AHA 2023 — non-cardiac surgery)") && has("the risk of decompensation is greatest in the first 48–72 h (AHA 2023)") && !has("most deaths happen after the operation"),
+      has("start 20 ppm (children 10), up to 40 (children 20), wean to 5 ppm — INOmax SmPC") && !has('v: "10–40 ppm"'),
+      !has("your standalone TEE app") && !has("η αυτόνομη εφαρμογή TEE σου"),
+      has("fish allergy, vasectomy/male infertility — SmPC)") && has("βαζεκτομή/υπογονιμότητα στον άνδρα — SmPC)"),
+      cnt("usual ranges, not SmPC — see the drug card") === 4 && cnt("συνήθη εύρη, όχι SmPC — βλ. κάρτα φαρμάκου") === 4,
+      has('l: "Adrenaline", v: "0.01–0.5 µg/kg/min", hint: el ? "ινότροπο + αγγειοσύσπαση" : "inotrope + vasoconstrict"')].join(); })(), "true,true,true,true,true,true,true,true");
+check("v547 Ε11-1 … Ε11-4 cardnc (el + en): aortic stenosis titrated technique (NYSORA) + valve assessment (AHA/ACC 2024); DES minimum 3 months as in the perioperative tool; adult CHD ESC 2022 (I); pulmonary hypertension pointer to Cardiac anaesthesia",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\x([0-9A-Fa-f]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x);
+    return [has("a titrated technique (epidural, CSE or continuous/low-dose spinal — NYSORA)") && has("severe AS: assess for valve replacement before elective surgery (AHA/ACC 2024)") && has("συνεχής/χαμηλής δόσης ραχιαία — NYSORA"),
+      has("DES for chronic coronary disease ideally ≥6 months (minimum 3 months if the risk of delay outweighs)") && has("ιδανικά ≥6 μήνες (ελάχιστο 3 μήνες αν ο κίνδυνος της καθυστέρησης υπερτερεί)"),
+      has("via OpenAnesthesia · ESC 2022 (I))") && has("μέσω OpenAnesthesia · ESC 2022 (I))"),
+      has("See Cardiac anaesthesia → Inotropes → “Pulmonary HTN / RV” (AHA 2023, non-cardiac surgery)") && has("Βλ. Καρδιοχειρουργική αναισθησία → Ινότροπα → «Πνευμονική υπέρταση / RV»")].join(); })(), "true,true,true,true");
+check("v548 Ε12-1 … Ε12-4 obstetric tool (el + en): BP threshold vs target (NICE NG133 / OAA QRH 2024); magnesium 4 g over 5–15 min and 2–4 g over 5 min as on the drug card; labetalol ACOG 20 / OAA 50 mg; full ropivacaine references; GA induction row changed in v549 (Ε12-5)",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\x([0-9A-Fa-f]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x);
+    return [has("Treat at once if BP ≥160/110 · target <135/85 (NICE NG133) or <130/85 (OAA QRH 2024).") && has("Θεραπεία άμεσα αν ΑΠ ≥160/110 · στόχος <135/85 (NICE NG133) ή <130/85 (OAA QRH 2024).") && !has("Target BP < 160/110"),
+      has('v: "4 g IV σε 5–15 min"') && has('v: "2–4 g IV σε 5 min"') && !has('v: "4 g IV / 15–20 min"'),
+      has('v: "20 mg IV (ACOG)"') && has("OAA: 50 mg over 2 min, repeat every 5 min up to 200 mg"),
+      has("doi 10.7759/cureus.91480") && has("Chin Med J 2011;124:509–13") && has("doi 10.1097/MD.0000000000013727") && has("PMID 36447919"),
+      !has('v: "4–5 / 2 mg/kg"')].join(); })(), "true,true,true,true,true");
+check("v549 Ε12-5 obstetric GA induction (el + en): thiopental 4–5 mg/kg (literature) · propofol 3 mg/kg lean body weight (LWH 2025); no propofol 2 mg/kg left",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\x([0-9A-Fa-f]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x);
+    return [has('l: "Thiopental / Propofol", v: "4–5 / 3 mg/kg"'),
+      has("θειοπεντάλη 4–5 mg/kg (βιβλιογραφία) · προποφόλη 3 mg/kg άλιπου βάρους (LWH 2025)"),
+      has("thiopental 4–5 mg/kg (literature) · propofol 3 mg/kg lean body weight (LWH 2025)"),
+      !has("4–5 / 2 mg/kg")].join(); })(), "true,true,true,true");
 // Audit registry: every tool, drug, checklist, score and guideline in the app
 // must have an entry in audit/audit-registry.json (pending items are allowed).
 (function () {
