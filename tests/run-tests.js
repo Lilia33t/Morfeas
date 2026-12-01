@@ -2675,6 +2675,18 @@ check("v549 Ε12-5 obstetric GA induction (el + en): thiopental 4–5 mg/kg (lit
       has("θειοπεντάλη 4–5 mg/kg (βιβλιογραφία) · προποφόλη 3 mg/kg άλιπου βάρους (LWH 2025)"),
       has("thiopental 4–5 mg/kg (literature) · propofol 3 mg/kg lean body weight (LWH 2025)"),
       !has("4–5 / 2 mg/kg")].join(); })(), "true,true,true,true");
+check("v550 Π-v549 Sources list the two thiopental papers (Sabetian 2021 doi 10.1186/s12871-021-01421-7; Choi 2022 doi 10.17085/apm.22196) once each",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8");
+    const n = (x) => T.split(x).length - 1;
+    return [n("doi:10.1186/s12871-021-01421-7"), n("doi:10.17085/apm.22196"), n("PMID 34376153"), n("PMID 35918857")].join(); })(), "1,1,1,1");
+check("v551 Ε13-1 … Ε13-4 thoracic (el + en): euvolaemia (ERAS/ESTS 2019); VATS paravertebral/ESP, no thoracic epidural (PROSPECT 2022); no 'commonest cause'; So 2025 <5 mL/kg; Park 2023, Şentürk 2015, Batchelor 2019, Feray 2022 in Sources",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\x([0-9A-Fa-f]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x);
+    return [has("Ευογκαιμία· αποφυγή πολύ περιοριστικής ή φιλελεύθερης χορήγησης υγρών (ERAS/ESTS 2019).") && has("Euvolaemia; avoid very restrictive or liberal fluid regimens (ERAS/ESTS 2019).") && !has("Fluid restriction"),
+      has("VATS: παρασπονδυλικός ή ESP (PROSPECT 2022 — όχι θωρακική επισκληρίδιος)") && has("VATS: paravertebral or ESP (PROSPECT 2022 — not thoracic epidural)") && !has("παραπλεύριος"),
+      !has("πιο συχνή αιτία") && !has("commonest cause") && has("μετατόπιση σωλήνα — και ατελεκτασία του αεριζόμενου πνεύμονα"),
+      has("So 2025 είναι <5 mL/kg") && has("So 2025 definition is <5 mL/kg") && !has("≤5 mL/kg"),
+      has("Br J Anaesth 2023;130(1):e106–e118") && has("doi:10.1016/j.bpa.2015.08.001") && has("doi:10.1093/ejcts/ezy301") && has("Anaesthesia 2022;77:311–325")].join(); })(), "true,true,true,true,true");
 // Audit registry: every tool, drug, checklist, score and guideline in the app
 // must have an entry in audit/audit-registry.json (pending items are allowed).
 (function () {
