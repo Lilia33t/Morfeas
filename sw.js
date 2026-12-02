@@ -1,6 +1,6 @@
 // Morfeas — service worker
 // Bump CACHE whenever anything in APP_SHELL changes, to force an update.
-const CACHE = "anesthesia-v571";
+const CACHE = "anesthesia-v572";
 
 const APP_SHELL = [
   "./",
