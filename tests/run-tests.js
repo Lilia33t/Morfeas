@@ -810,7 +810,7 @@ check("v355: TCI targets per SmPC; Kataria 3-16 y; quick-calc Mg rate",
   String(/Procedural sedation 0.5.u20132.5/.test(src) && /over 65 years initially 1.5.u20134 ng\/mL/.test(src) && !/Spont. breathing 1/.test(src) && /c.a <= 16 && c.w >= 15/.test(src) && /max 2 g\/h/.test(src) && !/prefer central/.test(src)), "true");
 
 check("v356: special situations per SAGES/FDA/AHA 2024; unsourced items removed",
-  String(/CO\\u2082 insufflation 10.u201315 mmHg/.test(src) && /from 30 weeks also premature closure/.test(src) && !/24.u201334 weeks with risk/.test(src) && /increases K\\u207A by \\u22480.5 mmol\/L/.test(src) && /C 76.u201382% mortality/.test(src) && !/start at 10.u201320% of the dose/.test(src) && /balloon \\u226514 days \\u00B7 BMS/.test(src)), "true");
+  String(/CO\\u2082 insufflation 10.u201315 mmHg/.test(src) && />30 weeks avoid .u2014 also premature closure of the ductus arteriosus \(FDA 2020\)/.test(src) && !/24.u201334 weeks with risk/.test(src) && /increases K\\u207A by \\u22480.5 mmol\/L/.test(src) && /C 76.u201382% mortality/.test(src) && !/start at 10.u201320% of the dose/.test(src) && /balloon \\u226514 days \\u00B7 BMS/.test(src)), "true");
 
 check("v357: Fick ScvO2 direction, transplant neostigmine, FLACC bands",
   String(/~2.u20133% LOWER than SvO/.test(src) && !/runs a few percent above true SvO/.test(src) && /normal 22.u201330%/.test(src) && /bradycardia and asystole/.test(src) && !/atropine and neostigmine have no effect/.test(src) && !/action threshold: \\u2265 4/.test(src) && !/LaFarge/.test(src) && /v: el \? "\\u03AE\\u03C0\\u03B9\\u03BF\\u03C2" : "mild"/.test(src)), "true");
@@ -1198,7 +1198,7 @@ check("v454: Greek uses \u03b1\u03c0\u03b9\u03bd\u03af\u03b4\u03c9\u03c3\u03b7, 
 
 check("v455: glucose shown in mg/dL, not mmol/L",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
-    return String(run('JSON.stringify(CHECKLISTS) + JSON.stringify(DRUGS)').indexOf('<7 mmol/L') < 0 && !/6\\u201310 mmol\/L/.test(T) && /acceptable up to 216 mg\/dL/.test(T)); })(), "true");
+    return String(run('JSON.stringify(CHECKLISTS) + JSON.stringify(DRUGS)').indexOf('<7 mmol/L') < 0 && !/6\\u201310 mmol\/L/.test(T.slice(0, T.indexOf("function VRIIICard")) + T.slice(T.indexOf("function GastricUSCard"))) && /acceptable up to 216 mg\/dL/.test(T)); })(), "true");
 
 check("v456: status epilepticus checklist doses and maxima",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
@@ -1278,15 +1278,15 @@ check("v474: audit part 18: neostigmine ASA cap in the calculation, ACOG conditi
 
 check("v475: metronome AAC tracks present, cached offline and tried first",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
-    return String(P.includes('fetch("audio/metro-" + r + ".m4a")') && P.includes("fallbackSound(bpm, !!pre, gen)") && ["100","110","120"].every(function(r){var f=require("path").join(__dirname,"..","audio","metro-"+r+".m4a");return require("fs").existsSync(f) && require("fs").readFileSync(f).slice(4,8).toString()==="ftyp" && require("fs").readFileSync(require("path").join(__dirname,"..","sw.js"),"utf8").includes("./audio/metro-"+r+".m4a");})); })(), "true");
+    return String(P.includes('fetch("audio/metro-" + r + ".m4a")') && P.includes("fallbackSound(bpm, !!pre, gen)") && ["100","110","120"].every(function(r){var f=require("path").join(__dirname,"..","audio","metro-"+r+".m4a");return require("fs").existsSync(f) && require("fs").readFileSync(f).slice(4,8).toString()==="ftyp" && /const OPTIONAL = \[[^\]]*"\.\/audio\/metro-/.test(require("fs").readFileSync(require("path").join(__dirname,"..","sw.js"),"utf8")) && require("fs").readFileSync(require("path").join(__dirname,"..","sw.js"),"utf8").includes("./audio/metro-"+r+".m4a");})); })(), "true");
 
 check("v476: audit part 20: metronome generation guard, AAC ready at app start, no-sound notice; #115 wording; ERC 2025 DOI",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
     return String(P.includes("const METRO_AAC = {};") && P.includes("gen !== a.gen") && P.includes("No sound on this device") && require("fs").readFileSync(require("path").join(__dirname,"..","src","root.js"),"utf8").includes("metroPrefetch();") && T.includes("doi:10.1016/j.resuscitation.2025.110769") && !T.replace(/\\u([0-9A-Fa-f]{4})/g,function(m,h){return String.fromCharCode(parseInt(h,16));}).includes("7 ημέρες, και με ρήξη")); })(), "true");
 
-check("v477: 44 px buttons, offline check in About, review date (v529: 28/11/2026, author)",
+check("v477: 44 px buttons, offline check in About, review date (v529: 28/11/2026; v571: 02/12/2026, author)",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
-    return String(require("fs").readFileSync(require("path").join(__dirname,"..","index.html"),"utf8").includes("body button { min-height: 44px; }") && require("fs").readFileSync(require("path").join(__dirname,"..","index.html"),"utf8").includes("window.__swErr") && P.includes('padding: "14px 14px", flexShrink: 0,') && T.includes("function OfflineCheck") && T.includes("createElement(OfflineCheck, { lang })") && T.includes('const CONTENT_CHECKED = "28/11/2026";') && P.includes("minWidth: 44, minHeight: 44, padding: 0")); })(), "true");
+    return String(require("fs").readFileSync(require("path").join(__dirname,"..","index.html"),"utf8").includes("body button { min-height: 44px; }") && require("fs").readFileSync(require("path").join(__dirname,"..","index.html"),"utf8").includes("window.__swErr") && P.includes('padding: "14px 14px", flexShrink: 0,') && T.includes("function OfflineCheck") && T.includes("createElement(OfflineCheck, { lang })") && T.includes('const CONTENT_CHECKED = "02/12/2026";') && P.includes("minWidth: 44, minHeight: 44, padding: 0")); })(), "true");
 
 check("v478: gastric ultrasound card: spec test cases, no old 0.4/0.8 limits, card wired in",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
@@ -2404,8 +2404,8 @@ check("v529 V27-3 caesarean in a minor: azithromycin from 14 y (C/SOAP); under 1
   JSON.stringify(["azithromycin 500 mg IV over 1 h may be added (ACOG PB 199 · C/SOAP 2016: age ≥14 y)", "azithromycin — the sources give no dose under 14 y (ACOG PB 199 · C/SOAP 2016)", "azithromycin — the sources give no dose under 14 y (ACOG PB 199 · C/SOAP 2016)", "αζιθρομυκίνη — δεν υπάρχει δόση για <14 ετών στις πηγές (ACOG PB 199 · C/SOAP 2016)", "14", "true"]));
 check("v529 V27-2 clindamycin <=1 month 5 mg/kg (Stanford Children's) + benzyl alcohol warning (SmPC), el + en; sources listed",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const e = abxUi("3", "0", "el"); return String(/κλινδαμυκίνη 10 mg\/kg \(≤1 μηνός: 5 mg\/kg, Stanford Children's· ορισμένα σκευάσματα περιέχουν βενζυλική αλκοόλη και δεν πρέπει να χρησιμοποιούνται σε νεογνά — SmPC · ΦΟΧ Dalacin C\)/.test(e) && T.includes("NCT01235546 (enrolment from 14 years)") && T.includes("Dalacin C Phosphate 150 mg/ml, SmPC (HPRA, 17 June 2025)")); })(), "true");
-check("v529 About: 'Last content review: 28/11/2026' (el: 'Τελευταίος έλεγχος περιεχομένου'); audit registry abx dated 2026-11-28 with v523–v529",
-  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const A = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "audit", "audit-registry.json"), "utf8")).items.find((x) => x.id === "abx"); return String(T.includes('const CONTENT_CHECKED = "28/11/2026";') && T.includes('"Last content review: " + CONTENT_CHECKED') && T.includes('"\\u03A4\\u03B5\\u03BB\\u03B5\\u03C5\\u03C4\\u03B1\\u03AF\\u03BF\\u03C2 \\u03AD\\u03BB\\u03B5\\u03B3\\u03C7\\u03BF\\u03C2 \\u03C0\\u03B5\\u03C1\\u03B9\\u03B5\\u03C7\\u03BF\\u03BC\\u03AD\\u03BD\\u03BF\\u03C5: " + CONTENT_CHECKED') && A.date === "2026-11-28" && A.versions.includes(529)); })(), "true");
+check("v529 (date 02/12/2026 since v571) About: 'Last content review: 02/12/2026' (el: 'Τελευταίος έλεγχος περιεχομένου'); audit registry abx dated 2026-11-28 with v523–v529",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const A = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "audit", "audit-registry.json"), "utf8")).items.find((x) => x.id === "abx"); return String(T.includes('const CONTENT_CHECKED = "02/12/2026";') && T.includes('"Last content review: " + CONTENT_CHECKED') && T.includes('"\\u03A4\\u03B5\\u03BB\\u03B5\\u03C5\\u03C4\\u03B1\\u03AF\\u03BF\\u03C2 \\u03AD\\u03BB\\u03B5\\u03B3\\u03C7\\u03BF\\u03C2 \\u03C0\\u03B5\\u03C1\\u03B9\\u03B5\\u03C7\\u03BF\\u03BC\\u03AD\\u03BD\\u03BF\\u03C5: " + CONTENT_CHECKED') && A.date === "2026-11-28" && A.versions.includes(529)); })(), "true");
 // --- v530: audit v529 V29-1, V29-2; audit folder not published (author 28/11/2026) ---
 check("v530 V29-1/V29-2 registry: C/SOAP >=14 y confirmed on ClinicalTrials.gov (no longer unverified); benzyl alcohol: Greek leaflet Dalacin C 06/2026; README does not list the audit folder",
   (function () { const A = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "audit", "audit-registry.json"), "utf8")).items.find((x) => x.id === "abx"); const RM = require("fs").readFileSync(require("path").join(__dirname, "..", "README.md"), "utf8"); return String(!A.unverified.some((u) => /^C\/SOAP/.test(u)) && A.unverified.some((u) => /ΦΟΧ Dalacin C 06\/2026/.test(u)) && /ClinicalTrials\.gov, 28\/11\/2026/.test(A.note) && A.versions.includes(530) && !/audit\//.test(RM) && !/audit-check/.test(RM)); })(), "true");
@@ -2555,8 +2555,8 @@ check("v539 V38-1 every row for children with an age in months or weeks in its t
       if (!ms.length || !a) return; ms.forEach(y => { if (![a.min, a.max, a.le].some(v => v != null && Math.abs(v - y) < 0.02 || v != null && Math.abs(v - (y + 1 / 12)) < 0.02)) bad.push(d.id + ": " + x.en); }); }));
     return bad.join(" | ") || "ok"; })()`), "ok");
 // --- v540: author 28/11/2026 (option β) — NEWS notice for this update ---
-check("v540 NEWS 540 (author's text, el + en) is listed first; NEWS 531 kept; a user who last saw 531 gets only the 540 notice",
-  run(`(() => { const a = NEWS[0], seen = 531, items = NEWS.filter((c) => c.v > seen);
+check("v540 NEWS 540 (author's text, el + en) (since v571 not first: 571, 563 come before it); NEWS 531 kept; a user who last saw 531 gets only the 540 notice",
+  run(`(() => { const a = NEWS.find((c) => c.v === 540), seen = 531, items = NEWS.filter((c) => c.v > seen && c.v <= 540);
     return [a.v === 540, a.el === "\\u03A6\\u03AC\\u03C1\\u03BC\\u03B1\\u03BA\\u03B1: \\u03B5\\u03BC\\u03C6\\u03B1\\u03BD\\u03AF\\u03B6\\u03BF\\u03BD\\u03C4\\u03B1\\u03B9 \\u03BF\\u03B9 \\u03C3\\u03C5\\u03BD\\u03B9\\u03C3\\u03C4\\u03CE\\u03BC\\u03B5\\u03BD\\u03B5\\u03C2 \\u03B4\\u03CC\\u03C3\\u03B5\\u03B9\\u03C2\\u00B7 \\u03B7 \\u03B4\\u03CC\\u03C3\\u03B7 \\u03B3\\u03B9\\u03B1 \\u03C4\\u03BF\\u03BD \\u03B1\\u03C3\\u03B8\\u03B5\\u03BD\\u03AE \\u03B4\\u03B5\\u03BD \\u03C5\\u03C0\\u03BF\\u03BB\\u03BF\\u03B3\\u03AF\\u03B6\\u03B5\\u03C4\\u03B1\\u03B9 \\u03C0\\u03B9\\u03B1 \\u03C3\\u03C4\\u03B9\\u03C2 \\u03BA\\u03AC\\u03C1\\u03C4\\u03B5\\u03C2.", a.en === "Drugs: the recommended doses are shown; the dose for the patient is no longer calculated on the cards.", NEWS.some((c) => c.v === 531), items.length === 1 && items[0].v === 540].join(); })()`), "true,true,true,true,true");
 // --- v541: auditor reports Ε5 α (Ε5-1 … Ε5-7) and Ε5 β (Ε5-8 … Ε5-12); author 28/11/2026 (1α–10α) ---
 check("v541 Ε5-1 droperidol and dexamethasone (Consensus) from 2 yr, dexmedetomidine maintenance from 1 month: not shown to a neonate or an infant of 6 months / 2 weeks, shown at 2.5 y; dose rows unchanged",
@@ -2687,6 +2687,216 @@ check("v551 Ε13-1 … Ε13-4 thoracic (el + en): euvolaemia (ERAS/ESTS 2019); V
       !has("πιο συχνή αιτία") && !has("commonest cause") && has("μετατόπιση σωλήνα — και ατελεκτασία του αεριζόμενου πνεύμονα"),
       has("So 2025 είναι <5 mL/kg") && has("So 2025 definition is <5 mL/kg") && !has("≤5 mL/kg"),
       has("Br J Anaesth 2023;130(1):e106–e118") && has("doi:10.1016/j.bpa.2015.08.001") && has("doi:10.1093/ejcts/ezy301") && has("Anaesthesia 2022;77:311–325")].join(); })(), "true,true,true,true,true");
+check("v552 code review task 2: CardBoundary around each drug card, tool, crisis list (inline + crisis mode), pre-anaesthetic check and each tab; root ErrorBoundary kept",
+  (function () { const fs = require("fs"), p = require("path"); const P = fs.readFileSync(p.join(__dirname, "..", "src", "primitives.js"), "utf8"), R = fs.readFileSync(p.join(__dirname, "..", "src", "root.js"), "utf8"), I = fs.readFileSync(p.join(__dirname, "..", "index.html"), "utf8");
+    const n = (s, x) => s.split(x).length - 1;
+    return [/class CardBoundary extends React\.Component/.test(R), /data-card-error/.test(R), /minHeight: 44/.test(R.slice(R.indexOf("class CardBoundary"), R.indexOf("class ErrorBoundary"))),
+      /React\.createElement\(CardBoundary, \{ lang, onBack: \(\) => setOpen\(null\), key: "cb-" \+ d\.id \}, React\.createElement\(DrugCard,/.test(P),
+      /React\.createElement\(CardBoundary, \{ lang, onBack: \(\) => setCrisis\(null\), full: true, key: "cb-" \+ crisisC\.id \}, React\.createElement\(CrisisMode,/.test(P),
+      n(P, "React.createElement(CardBoundary,"), n(R, "React.createElement(CardBoundary,"), /React\.createElement\(ErrorBoundary, null, React\.createElement\(AnesthesiaAssistant\)\)/.test(I)].join(); })(), "true,true,true,true,true,4,6,true");
+check("v553 code review task 15: metronome tracks are OPTIONAL in sw.js (not in APP_SHELL), fetched at install without failing it, retried at activate, older copy reused",
+  (function () { const W = require("fs").readFileSync(require("path").join(__dirname, "..", "sw.js"), "utf8");
+    const shell = (W.match(/const APP_SHELL = \[([\s\S]*?)\];/) || [])[1] || "", opt = (W.match(/const OPTIONAL = \[([\s\S]*?)\];/) || [])[1] || "";
+    const fill = W.slice(W.indexOf("async function fillCache"), W.indexOf('self.addEventListener("install"'));
+    return [!/metro-/.test(shell), (opt.match(/\.\/audio\/metro-1[012]0\.m4a/g) || []).length, /for \(const u of OPTIONAL\) \{\s*if \(await addWithRetry\(cache, fresh\(u\)\)\) continue;\s*const old = await fromOlderCaches\(u\);/.test(fill),
+      /ok = await Promise\.all\(APP_SHELL\.map/.test(fill), W.includes("APP_SHELL.concat(REMOTE, OPTIONAL)")].join(); })(), "true,3,true,true,true");
+check("v554 Ε14-1, Ε14-3, Ε14-4 neuro (el + en): adult labels on ICP/CPP/mannitol, children row ICP <20 · CPP ≥40 (BTF 2019), PaCO₂ 35–38 with ↑ICP (SIBICC), NCS 2024, ASA 2019 prone, WFSA 466/483; four new references",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\x([0-9A-Fa-f]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x);
+    return [has('"ICP — ενήλικες" : "ICP — adults"') && has('"CPP (= MAP − ICP) — ενήλικες" : "CPP (= MAP − ICP) — adults"') && has('"Μαννιτόλη — ενήλικες" : "Mannitol — adults"'),
+      has('l: el ? "ΠΑΙΔΙΑ (BTF 2019)" : "CHILDREN (BTF 2019)", v: "ICP <20 · CPP ≥40"') && has("mannitol: no recommendation (BTF 2019)"),
+      has("με ↑ICP: 35–38 (SIBICC 2019, βαθμίδα 1)") && has("with ↑ICP: 35–38 (SIBICC 2019, tier 1)"),
+      has("(NCS 2024)") && has("POVL — ASA 2019") && has("(WFSA ATOTW 466, 2022)") && has("(WFSA ATOTW 483, 2022)") && !has("eye protection (POVL)"),
+      ["doi:10.1007/s12028-023-01907-x", "doi:10.1097/ALN.0000000000002503", "Tutorial of the Week 466", "Tutorial of the Week 483"].every((x) => T.split(x).length === 2) && T.split("doi:10.1007/s00134-019-05805-9").length === 2].join(); })(), "true,true,true,true,true");
+check("v555 neuro THE MANTLE (Godoy 2023, Fig. 2): 9 lines el = en with the same numbers, note on differing text values, reference once",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const i = T.indexOf('"data-mantle": "1"'), blk = T.slice(i, T.indexOf('view === "management"', i));
+    const arrs = blk.match(/\[\["T", [\s\S]*?\]\]/g) || [];
+    const nums = (s) => (s.match(/\d+(?:\.\d+)?/g) || []).join(",");
+    const ok = arrs.length === 2 && JSON.parse(arrs[0]).length === 9 && JSON.parse(arrs[1]).length === 9 && JSON.parse(arrs[0]).every((x, k) => nums(x[2]) === nums(JSON.parse(arrs[1])[k][2]));
+    return [i > 0, ok, blk.includes("8–12 g/dL") && blk.includes("Pplat <24") && blk.includes("ONSD <5.5 mm") && blk.includes("PaO₂ 80–110"),
+      blk.includes("Γνώμη ειδικών για τη ΜΕΘ, όχι οδηγία") && blk.includes("Expert opinion for the ICU, not a guideline"), T.split("doi:10.1186/s13054-022-04242-3").length === 2].join(); })(), "true,true,true,true,true");
+check("v556 neuro sources (el + en): N₂O (Curr Opin Anaesthesiol 2010), fluids (Ali & Prabhakar 2016), nicardipine (Bebawy 2015) and no 'avoid vasodilators', dexamethasone symptomatic oedema (EANO-ESMO 2021), free abdomen prone (DePasse 2015); 5 references once each",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x);
+    return [has("(Pasternak & Lanier 2010)") && !has("(↑CBV, pneumocephalus)"), has("ΟΧΙ υπότονα/γλυκόζη (Ali & Prabhakar 2016)") && has("NOT hypotonic/glucose (Ali & Prabhakar 2016)"),
+      has('"labetalol / esmolol / νικαρδιπίνη" : "labetalol / esmolol / nicardipine"') && !has("αποφυγή αγγειοδιασταλτικών") && !has("avoid vasodilators (↑ICP)"),
+      has("για συμπτωματικό περιεστιακό οίδημα (όγκος)") && has("EANO-ESMO 2021 · NOT in trauma (BTF 2016)"), has("DePasse 2015), έλεγχος") && has("DePasse 2015), check") && !has("abdominal decompression"),
+      ["PMID 20689409", "doi:10.4103/2348-0548.174733", "doi:10.1213/ANE.0000000000000473", "doi:10.1016/j.annonc.2020.11.003", "doi:10.5312/wjo.v6.i3.351"].every((x) => T.split(x).length === 2)].join(); })(), "true,true,true,true,true,true");
+check("v557 V56-1, V56-2 neuro (el + en): Pasternak & Lanier 2010 with 'haemodynamics/metabolism' (not ICP), nicardipine note 'BP control, not neurological outcome', remifentanil (Balakrishnan 2000) and TXA (Mikhail 2020) sourced; references once",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x);
+    return [has("εγκεφαλική αιμοδυναμική/μεταβολισμό είναι αντιφατικά (Pasternak & Lanier 2010)") && has("cerebral haemodynamics/metabolism are inconsistent (Pasternak & Lanier 2010)") && !has("↑CBF/ICP"),
+      has("Pasternak JJ, Lanier WL. Is nitrous oxide use appropriate"), has("έλεγχος ΑΠ, όχι νευρολογική έκβαση)") && has("BP control, not neurological outcome)"),
+      has("Balakrishnan, Anesth Analg 2000)") && has("Mikhail, Global Spine J 2020)"),
+      ["doi:10.1097/00000539-200007000-00030", "doi:10.1177/2192568219868475"].every((x) => T.split(x).length === 2)].join(); })(), "true,true,true,true,true");
+check("v558 Ε15 thrombectomy (el + en): protocol rows unchanged (labetalol 20–40 mg/h, GA preferred); note adds ESO-ESMINT expert opinion 11/11 and AHA/ASA 2–8 mg/min; NIHSS (Brott 1989); Turc 2019 + Sandset 2026 in Sources once",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x);
+    return [has('"Λαβηταλόλη 10–20 mg IV σε 1–2 min · έγχυση 20–40 mg/h"') && has("Προτιμάται γενική αναισθησία · διατήρηση με TCI"),
+      has("γνώμη ειδικών (11/11): προτίμηση τοπικής αναισθησίας ή καταστολής") && has("expert opinion (11/11): local anaesthesia or conscious sedation favoured"),
+      has("λαβηταλόλη 10 mg IV, μετά συνεχής έγχυση 2–8 mg/min") && has("labetalol 10 mg IV, then continuous infusion 2–8 mg/min"),
+      has('"NIHSS — βαρύτητα (Brott 1989)", en: "NIHSS — severity (Brott 1989)"'),
+      ["doi:10.1177/2396987319832140", "doi:10.1093/esj/aakag004"].every((x) => T.split(x).length === 2)].join(); })(), "true,true,true,true,true");
+check("v559 thrombectomy notes (el + en): mTICI 2c 90–99% (eTICI, not in protocol) and pc-ASPECTS −2 midbrain/pons, −1 thalamus/cerebellum/PCA (Puetz 2008); protocol mTICI rows unchanged; references once",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x);
+    return [has('{ el: "2a · μερική < 50%"') || has("2a · μερική"), has("2c · σχεδόν πλήρης (90–99%)") && has("2c · near-complete (90–99%)"),
+      has("pc-ASPECTS, Puetz 2008): 10 βαθμοί· −2") && has("pc-ASPECTS, Puetz 2008): 10 points; −2"),
+      ["PMID 18617663", "doi:10.1136/neurintsurg-2018-014127"].every((x) => T.split(x).length === 2)].join(); })(), "true,true,true,true");
+check("v560 Ε16 giendo (el + en): BSG rec 39/40 liver disease, ESGE list + chronic opioids + long procedure, no '40–120 µg', van Lemmen (Dahan last), epistaxis up to 4%, 'ESA withdrew', Azimaraghi BJA 2023;130(6):763–772",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x);
+    return [has("Child-Pugh B ή C — εκτίμηση για ηπατική εγκεφαλοπάθεια πριν (σ. 39)") && has("ASA ≥ 4 — anaesthetic support (rec. 40)") && !has("Child-Pugh B or C, or ASA ≥ 4, need"),
+      has('"Χρόνια λήψη σημαντικών ποσοτήτων οπιοειδών"') && has('"A long procedure is anticipated"'),
+      !has("40–120") && has("van Lemmen M, et al. (last author Dahan A)"),
+      has("ήπια επίσταξη έως 4%") && has("mild epistaxis in up to 4%") && !has("Γενική Συνέλευση της ESA") && !has("ESA General Assembly"),
+      has("Br J Anaesth 2023;130(6):763–772. doi:10.1016/j.bja.2023.03.012") && !has("2023;131:124–32")].join(); })(), "true,true,true,true,true");
+check("v561 Ε17 vascular (el + en): AAA heparin ESVS 2024 50–100 IU/kg (I C) + ACT IIb, value row unchanged; carotid heparin row and stump pressure unchanged (rule 9); ESVS 2024 EVAR/epidural; TEVAR wording; ESC 2022 pointer; 5 references once",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x), n = (x) => T.split(x).length - 1;
+    return [has("ESVS 2024: 50–100 IU/kg (I C)· ACT μπορεί να εξεταστεί (IIb B)") && has("ESVS 2024: 50–100 IU/kg (I C); ACT may be considered (IIb B)"), n('v: el ? "5000 IU ή 100 IU/kg"'),
+      has("χωρίς δόση σε οδηγία — τοπικό πρωτόκολλο") && has('v: el ? "≤ 40 mmHg (μέση) → shunt"'),
+      has("προγραμματισμένη EVAR μπορεί να προτιμηθεί τοπικοπεριοχική") && has("for elective EVAR, locoregional anaesthesia may be considered"),
+      has("μπορεί να θεωρηθεί προτιμότερη η παροχέτευση") && !has("TEVAR προτιμάται παροχέτευση") && has("— ESC 2022, βλ. Εργαλεία → Καρδιοπάθεια"),
+      ["doi:10.1016/j.ejvs.2023.11.002", "2025;70:295–305 — ACT", "NICE NG156. Abdominal", "doi:10.1016/j.ejvs.2025.12.050", "CD005059.pub4"].every((x) => n(x) === 1)].join(); })(), "true,2,true,true,true,true");
+check("v562 usability 19–21: Meds info line (no 'Enter weight' in the drug list), link to Tools, child note; no patient strip on Lists; one search field on Lists/Tools; sources behind i; DRUG_TOOL only for drugs the calculator covers",
+  (function () { const fs = require("fs"), p = require("path"); const dec = (s) => s.replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const P = dec(fs.readFileSync(p.join(__dirname, "..", "src", "primitives.js"), "utf8")), R = dec(fs.readFileSync(p.join(__dirname, "..", "src", "root.js"), "utf8")), T = dec(fs.readFileSync(p.join(__dirname, "..", "src", "tabs.js"), "utf8"));
+    const med = P.slice(P.indexOf("function MedsTab"), P.indexOf("function MedsTab") + 9000);
+    const m = T.match(/const DRUG_TOOL = (\{[^}]*\})/); const map = m ? Function("return " + m[1])() : {};
+    const vaso = T.slice(T.indexOf("const VASOPRESSORS = ["), T.indexOf("function VasopressorCalc")), vasoIds = (vaso.match(/^\s{4}id: "([a-z]+)"/gm) || []).map((x) => x.trim());
+    return [!/t\.weightNeeded/.test(med) && med.includes('"data-meds-info": "1"') && med.includes('go && go("tools")') && med.includes("Ηλικία < 18: φαίνονται μόνο οι γραμμές για παιδιά."),
+      R.includes('!(tab === "lists" && !searching) && h("div", { style: { zoom: fsEff } }, h(PatientBar'), R.includes('const oneSearch = (tab === "lists" || tab === "tools") && !searching;') && R.includes("!oneSearch && h("),
+      P.includes('"data-src-toggle": "1"') && P.includes("srcOpen && "),
+      JSON.stringify(map), vasoIds.join(" ")].join(" | "); })(),
+  'true | true | true | true | {"noradrenaline":"vaso","adrenaline":"vaso","dobutamine":"vaso","vasopressin":"vaso","propofol":"tci","remifentanil":"tci","dexmedetomidine":"sedcalc"} | id: "nora" id: "adr" id: "dobut" id: "vaso"');
+check("v563 usability 22: every crisis row has a ▶ button (44 px, aria-label with the list's name) that opens crisis mode directly; the pre-anaesthetic check has none",
+  (function () { const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
+    return [/const StarRow = \(\{ main, star, open, onToggle, padR, play \}\)/.test(P), /"data-crisis-play": c\.id, onClick: \(e\) => \{ e\.stopPropagation\(\); setCrisis\(c\.id\); \}/.test(P), /width: 44, height: 44, borderRadius: 99/.test(P), (P.match(/"data-crisis-play"/g) || []).length].join(); })(), "true,true,true,1");
+check("v564 Ε18 renal (el + en): NSAIDs no longer 'every stage/anuric'; tramadol EU SmPC CrCl <10; fistula Aitken 2016; fentanyl/hydromorphone; dialysis <7 h; card sources without NYSORA, with doi/PMC, Hedges, O'Malley, Aitken; numbers unchanged",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x), n = (x) => T.split(x).length - 1;
+    return [!has("ακόμη και σε ανουρικούς") && !has("even in anuric patients") && has("ΜΣΑΦ — συνήθως αποφεύγονται (OpenAnesthesia)") && has("NSAIDs — usually avoided (OpenAnesthesia)"),
+      has("SmPC (ΕΕ): CrCl <10 — δεν συνιστάται") && has("SmPC (EU): CrCl <10 — not recommended") && n("max 200 mg/24h (US label"),
+      has("έναντι τοπικής διήθησης (Aitken, Lancet 2016)") && has("compared with local infiltration (Aitken, Lancet 2016)"),
+      !has("οπιοειδές εκλογής για PCA") && !has("opioid of choice for PCA") && has("υδρομορφόνη με μείωση δόσης") && has("hydromorphone at reduced dose"),
+      has("(υπόταση αν <7 h πριν· Fielding-Singh 2025)") && has("(hypotension if <7 h before; Fielding-Singh 2025)"),
+      !has("1030–48 (μέσω NYSORA)") && !has("1030–48 (via NYSORA)") && n("doi:10.1097/ALN.0000000000005581"), n("2007;3(3):138–53"), n("Anesth Analg 2005;100(5):1518–24"), n("Lancet 2016;388:1067–74"),
+      has("δεσμοπρεσσίνη 0.3 µg/kg IV ανά 12 h") && has("K⁺ >6: 0% έναντι 19%")].join(); })(), "true,2,true,true,true,3,3,3,3,true");
+check("v565 Ε19 hepatic (el + en): 48% hypoglycaemia limited to Child-Pugh C without diabetes; paracetamol IV SmPC 3 g/24h; full references (Garrison 199(6), UW 2016, O'Shea AGA 2021, emc numbers); numbers unchanged",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x), n = (x) => T.split(x).length - 1;
+    return [has("48% των κιρρωτικών Child-Pugh C (χωρίς διαβήτη)") && has("48% of patients with Child-Pugh C cirrhosis (without diabetes)") && !has("48% των κιρρωτικών μετά") && !has("48% of patients with cirrhosis after"),
+      has("(Chandok & Watt 2010) · IV SmPC: έως 3 g/24h") && has("(Chandok & Watt 2010) · IV SmPC: up to 3 g/24h") && has("μειωμένη δόση 2–3 g/24h"),
+      n("Ann Surg 1984;199(6):648–55"), n("Gastroenterology 2021;161(5):1615–27"), n("emc 15148"), !has("AGA — Management of coagulation") && !has("Garrison κ.ά., Ann Surg 1984 ·"),
+      has("Garrison 1984: 10/31/76% · Mansour 1997: 10/30/82%")].join(); })(), "true,true,3,3,3,true,true");
+check("v565 Ε19 unsourced phrases (el + en): morphine/benzodiazepines (Chandok & Watt, Pantham & Mullen), ascites aspiration (Vaja 2010), albumin 8 g/L after >5 L (BSG 2021); 3 references in Sources",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x), n = (x) => T.split(x).length - 1;
+    return [!has("παρατεταμένη δράση, πυροδοτούν") && has("οπιοειδή και βενζοδιαζεπίνες πυροδοτούν εγκεφαλοπάθεια (Pantham & Mullen 2017)") && has("opioids and benzodiazepines precipitate encephalopathy (Pantham & Mullen 2017)"),
+      has("ο μεγάλος ασκίτης αυξάνει τον κίνδυνο εισρόφησης (Vaja 2010) — σκεφτείτε RSI") && has("massive ascites increases aspiration risk (Vaja 2010) — consider RSI"),
+      has("λεύκωμα 8 g/L αφαιρούμενου υγρού μετά από παρακέντηση >5 L (BSG 2021)") && has("albumin 8 g per litre of ascites removed after paracentesis >5 L (BSG 2021)"),
+      n("doi:10.1136/gutjnl-2020-321790"), n("doi:10.1093/bjaceaccp/mkp040"), n("(PMC5717881)")].join(); })(), "true,true,true,1,1,1");
+check("v566 Ε20 immuno (el + en): neostigmine + Paredes 2023 'sources differ'; NSAIDs bleeding + nephrotoxicity (Neoral 4.5); azathioprine CMDh 2018 agents, no tubocurarine/pancuronium; lung and kidney lines cite Tomulić Brusich 2018",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x), n = (x) => T.split(x).length - 1;
+    return [has("(Paredes 2023, n=185) καμία διαφορά βραδυκαρδίας/υπότασης έναντι sugammadex — οι πηγές διαφέρουν") && has("(Paredes 2023, n=185) no difference in bradycardia/hypotension versus sugammadex — sources differ"),
+      has("αθροιστική νεφροτοξικότητα με κυκλοσπορίνη/τακρόλιμους (SmPC Neoral 4.5)") && has("additive nephrotoxicity with ciclosporin/tacrolimus (Neoral SmPC 4.5)"),
+      !has("τουβοκουραρίνη") && !has("tubocurarine") && has("ατρακούριο, ροκουρόνιο, σισατρακούριο, σουξαμεθόνιο (CMDh 2018)") && has("atracurium, rocuronium, cisatracurium, suxamethonium (CMDh 2018)"),
+      n("όπου γίνεται (Tomulić Brusich 2018)") + n("where possible (Tomulić Brusich 2018)") + n("νεφροτοξικά (Tomulić Brusich 2018)") + n("nephrotoxic drugs (Tomulić Brusich 2018)"),
+      n("PSUSA/00000275/201812"), n("doi:10.5772/intechopen.74329")].join(); })(), "true,true,true,4,3,3");
+check("v567 Ε21 neuromuscular (el + en): suxamethonium 'sources differ' (ENMC 2022); sugammadex sourced + quantitative monitoring; myotonic dystrophy section with 7 rows; Leventhal thymectomy; ENMC/Vymazal/SMN in Sources",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x), n = (x) => T.split(x).length - 1;
+    const a = T.indexOf("function NeuromuscularCard"), b = T.indexOf("function PregnancyNonObstetricCard"), C = T.slice(a, b);
+    return [has("1.5–2.0 mg/kg αν χρησιμοποιηθεί (Orphananesthesia 2015)· ENMC 2022: αποφυγή") && has("1.5–2.0 mg/kg if used (Orphananesthesia 2015); ENMC 2022: avoid"),
+      !has("Το sugammadex είναι η αναστροφή εκλογής") && has("Προτιμάται το sugammadex — λιγότερος κίνδυνος μυασθενικής κρίσης (ENMC 2022· Vymazal 2015)") && has("Sugammadex is preferred — lower risk of myasthenic crisis (ENMC 2022; Vymazal 2015)"),
+      C.includes("Μυοτονική δυστροφία (DM1/DM2)") && C.includes("Myotonic dystrophy (DM1/DM2)"), (C.split("(ENMC 2022").length - 1) + (C.split("(SMN 2024").length - 1),
+      has("(θυμεκτομή — Leventhal, Anesthesiology 1980;53:26–30)") && has("(thymectomy — Leventhal, Anesthesiology 1980;53:26–30)"),
+      n("doi:10.1111/ene.15526"), n("doi:10.2147/TCRM.S93009"), n("NSD610-018.15 V3")].join(); })(), "true,true,true,20,true,3,3,3");
+check("v567 Ε22 pregnancy non-obstetric (el + en): corticosteroids from 22+0 (ACOG/SMFM 2021), 24+0–33+6 and 34+0–36+6 unchanged; tilt without 15°; NSAIDs 20–30 limit / >30 avoid; SAGES 2017 + 2024",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x), n = (x) => T.split(x).length - 1;
+    return [has("από τις 22+0 μπορεί να εξεταστεί, αν σχεδιάζεται ανάνηψη") && has("may be considered from 22+0 if neonatal resuscitation is planned") && !has("από τις 23+0") && !has("from 23+0") && has("24+0 έως 33+6") && has("34+0 έως 36+6"),
+      !has("κλίση 15°") && !has("tilt 15°") && has("μετατόπιση της μήτρας από τις 20 εβδομάδες"),
+      has("ΜΣΑΦ: 20–30 εβδομάδες περιορισμός") && has("NSAIDs: 20–30 weeks limit use"),
+      n("Surg Endosc 2024;38(6):2947–63"), n("22 0/7–22 6/7")].join(); })(), "true,true,true,3,1");
+check("v568 VRIII 1: for every scale, 107…506 mg/dL fall in the expected CPOC band and rate (upper bound included; 108 → 0)",
+  (function () {
+    const vals = [107, 108, 109, 144, 145, 146, 198, 199, 200, 270, 271, 360, 361, 504, 505, 506];
+    const band = [0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6];
+    const CPOC = { reduced: [0, 0.5, 1, 2, 3, 4, 6], standard: [0, 1, 2, 4, 5, 6, 8], increased: [0, 2, 4, 6, 7, 8, 10] };
+    const got = JSON.parse(run("JSON.stringify(" + JSON.stringify(vals) + ".map(function(v){return ['reduced','standard','increased'].map(function(s){var r=vriiiRate(String(v),s,'45');return r.band+':'+r.rate;});}))"));
+    const want = vals.map((v, i) => ["reduced", "standard", "increased"].map((s) => band[i] + ":" + CPOC[s][band[i]]));
+    return JSON.stringify(got) === JSON.stringify(want); })(), true);
+check("v568 VRIII 2: the code's table is the CPOC 2023 table (7 bands × 3 scales, written out here separately); 1 unit/mL; ÷18",
+  run("JSON.stringify([VRIII_SCALE.bandsMmolUpper.slice(0,6), VRIII_SCALE.bandsMmolUpper[6]===Infinity, VRIII_SCALE.reduced, VRIII_SCALE.standard, VRIII_SCALE.increased, VRIII_SCALE.unitsPerMl, VRIII_SCALE.mgdlPerMmol, VRIII_SCALE.source])"),
+  JSON.stringify([[6, 8, 11, 15, 20, 28], true, [0, 0.5, 1, 2, 3, 4, 6], [0, 1, 2, 4, 5, 6, 8], [0, 2, 4, 6, 7, 8, 10], 1, 18, "CPOC 2023, Practical Resource 2, p.26"]));
+check("v568 VRIII 3: rates rise monotonically in every scale; in every band reduced ≤ standard ≤ increased",
+  run("(function(){var V=VRIII_SCALE,ok=true;['reduced','standard','increased'].forEach(function(s){for(var i=1;i<7;i++) if(!(V[s][i]>V[s][i-1])) ok=false;});for(var i=0;i<7;i++) if(!(V.reduced[i]<=V.standard[i]&&V.standard[i]<=V.increased[i])) ok=false;return ok;})()"), true);
+check("v568 VRIII 4: age <18 → no rate; empty, 0, negative, text, 19, 1001 → no rate; 20 and 1000 give a rate; empty age is allowed",
+  run("JSON.stringify([vriiiRate('200','standard','17').state, vriiiRate('200','standard','17.9').state, vriiiRate('200','standard','18').rate, vriiiRate('200','standard','').rate, vriiiRate('','standard','45'), vriiiRate('0','standard','45'), vriiiRate('-5','standard','45'), vriiiRate('abc','standard','45'), vriiiRate('19','standard','45').state, vriiiRate('1001','standard','45').state, 'rate' in vriiiRate('19','standard','45'), vriiiRate('20','standard','45').rate, vriiiRate('1000','standard','45').rate, vriiiRate('1000','standard','45').top])"),
+  JSON.stringify(["child", "child", 4, 4, null, null, null, null, "range", "range", false, 0, 8, true]));
+check("v568 VRIII 5: Greek and English have the same numbers in every text of the card (pairs el/en), and the band labels come from the table",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const C = T.slice(T.indexOf("function VRIIICard"), T.indexOf("function GastricUSCard"));
+    const pairs = [...C.matchAll(/el \? "([^"]*)" : "([^"]*)"/g), ...C.matchAll(/\["([^"]*)", "([^"]*)"\]/g), ...C.matchAll(/cEl: "([^"]*)", cEn: "([^"]*)"/g)].map((m) => [m[1], m[2]]);
+    const nums = (x) => (x.match(/\d+(?:\.\d+)?/g) || []).sort().join(",");
+    const bad = pairs.filter((p) => nums(p[0]) !== nums(p[1]));
+    const labels = run("JSON.stringify([0,1,2,3,4,5,6].map(vriiiBandLabel))");
+    return [pairs.length >= 30, bad.length === 0 ? "same" : JSON.stringify(bad[0]), labels, /Δώστε|Give /.test(C), /localStorage|storeSet|sessionStorage/.test(C)].join("|"); })(),
+  "true|same|[\"≤6.0\",\"6.1–8.0\",\"8.1–11.0\",\"11.1–15.0\",\"15.1–20.0\",\"20.1–28.0\",\">28.0\"]|false|false");
+check("v568 VRIII place and links: Tools › Perioperative after 'Perioperative medicine'; search words ινσουλίνη/VRIII/αντλία/σάκχαρο; button from 'Insulin & VRIII'; hypo box and DKA/HHS warning (el + en); CPOC 2023 + ADA 2026 in Sources",
+  (function () { const R = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "root.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const line = (R.match(/\{ id: "vriii"[^\n]*/) || [""])[0];
+    return [R.indexOf('{ id: "periop"') < R.indexOf('{ id: "vriii"') && R.indexOf('{ id: "vriii"') < R.indexOf('{ id: "gastricus"'), /group: "reference"/.test(line), ["ινσουλίνη", "VRIII", "αντλία", "σάκχαρο"].every((w) => line.includes(w)),
+      /vriii: "complex"/.test(R), /sec\.id === "vriii" && React\.createElement\(VRIIICard, \{ lang, age \}\)/.test(R), /PeriopMedCard, \{ lang, openTool \}/.test(R), /"data-open-vriii": "1", onClick: \(\) => openTool\("vriii"\)/.test(T),
+      T.includes("CBG ≤108 mg/dL (≤6.0 mmol/L): διακοπή αντλίας, αντιμετώπιση χαμηλής γλυκόζης, επανέλεγχος και επανέναρξη σε 20 min") && T.includes("CBG ≤108 mg/dL (≤6.0 mmol/L): stop the pump") && !T.includes("CBG <6 mmol/L"),
+      T.includes("Αποκλείστε DKA/HHS — σε αυτές τα JBDS προβλέπουν FRIII, όχι VRIII") && T.includes("Exclude DKA/HHS"),
+      T.split("CPOC-DiabetesGuideline2023.pdf").length - 1, T.split("dc26-s016").length - 1, T.split("JBDS_09_IP_VRIII.pdf").length - 1, T.split("10.1089/dia.2006.8.598").length - 1].join(); })(), "true,true,true,true,true,true,true,true,true,2,2,2,2");
+check("v568 VRIII preparation (author 02/12/2026): 50 units + 49.5 mL NaCl 0.9% stated once (CPOC 2023); insulin syringe, priming the whole line with no volume (local protocol), non-return/one-way/anti-siphon valves, 24 h (JBDS 2014); adsorption (Goldberg 2006) — el + en",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const C = T.slice(T.indexOf("function VRIIICard"), T.indexOf("function GastricUSCard"));
+    return [C.split("49.5 mL NaCl 0.9%").length - 1, C.includes("Ξέπλυμα όλης της γραμμής με το διάλυμα ινσουλίνης") && C.includes("Prime the whole line with the insulin solution"), C.includes("κατά τοπικό πρωτόκολλο (JBDS 2014)") && C.includes("per local protocol (JBDS 2014)"), /Ξέπλυμα[^"]*\d+ mL/.test(C), C.includes("μόνο με σύριγγα ινσουλίνης (JBDS 2014)"), C.includes("αντισιφωνικές (JBDS 2014)"), C.includes("Νέο διάλυμα κάθε 24 h (JBDS 2014)")].join(); })(), "2,true,true,false,true,true,true");
+check("v568 VRIII 7: audit registry entry with source, page and date of check",
+  (function () { const reg = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "audit", "audit-registry.json"), "utf8"));
+    const e = reg.items.find((i) => i.type === "tool" && i.id === "vriii") || {};
+    return [e.date, (e.sources || []).some((s) => /CPOC|Centre for Perioperative Care/.test(s) && /σ\. 26/.test(s)), (e.versions || []).includes(568)].join(); })(), "2026-12-02,true,true");
+check("v569 VRIII table (author 02/12/2026): drawn from VRIII_SCALE (no numbers typed in the card); mg/dL bands follow the rule 'upper bound included' (109–144, 145–198 …); VRIII/FRIII explained (el + en)",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const C = T.slice(T.indexOf("function VRIIICard"), T.indexOf("function GastricUSCard"));
+    const labs = run("JSON.stringify([0,1,2,3,4,5,6].map(vriiiBandMgdl))");
+    const agree = run("(function(){var ok=true;[109,144,145,198,199,270,271,360,361,504].forEach(function(v){var b=vriiiRate(String(v),'standard','45').band,l=vriiiBandMgdl(b).split('–');if(!(v>=+l[0]&&v<=+l[1]))ok=false;});return ok;})()");
+    return [labs, agree, /V\.bandsMmolUpper\.map\(\(u, i\) =>/.test(C) && /String\(V\[s\.id\]\[i\]\)/.test(C), C.includes("VRIII = ενδοφλέβια έγχυση ινσουλίνης μεταβλητού ρυθμού") && C.includes("VRIII = variable rate intravenous insulin infusion")].join("|"); })(),
+  "[\"≤108\",\"109–144\",\"145–198\",\"199–270\",\"271–360\",\"361–504\",\">504\"]|true|true|true");
+check("v569 V68 (el + en): indications per CPOC 2023 in the tool and in 'Insulin & VRIII' (no 'major surgery'); hypoglycaemia line below 4 mmol/L only; substrate 'never inadvertently' + KCl 0.15% or 0.3%; ketones also if unwell/delayed; long-acting insulin note",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const has = (x) => T.includes(x), n = (x) => T.split(x).length - 1;
+    return [!has("κακή ρύθμιση, μεγάλη επέμβαση") && !has("εγχείρηση μεγάλη") && !has("poor control, major surgery"), n("HbA1c >69 mmol/mol (>8.5%)"), n("Τύπος 1 χωρίς βασική ινσουλίνη"), n("type 1 without basal insulin"),
+      run("VRIII_SCALE.hypoMmol") === 4 && /r\.hypo && r\.mmol < V\.hypoMmol/.test(T) && has("Υπογλυκαιμία (<72 mg/dL) → CPOC Practical Resource 3"),
+      has("Με μακράς δράσης ινσουλίνη η VRIII μπορεί να κλείσει· οι μετρήσεις CBG συνεχίζονται (CPOC 2023)") && has("With long-acting insulin on board the VRIII may be switched off"),
+      !has("Ο ορός γλυκόζης δεν σταματά ποτέ") && has("δεν διακόπτεται ποτέ κατά λάθος, ιδίως στις μεταφορές") && has("never stopped inadvertently, especially during transfers"),
+      n("KCl 0.15% ή 0.3%") + n("KCl 0.15% or 0.3%"), has("ή σε αδιαθεσία, ή με CBG >234 mg/dL όταν καθυστερεί η έναρξη ή η διακοπή της VRIII (CPOC 2023)")].join(); })(), "true,4,2,2,true,true,true,2,true");
+check("v570 Ε23 bariatric (el + en): age passed; child/possible child → adult-guideline note and no adult BMI class; Class III ≥40 + OS-MRS; enoxaparin 4 bands + ESA 2018, no anti-Xa; SOBA 2025 airway ≥30°; PCA → level 2; ABW flag; '—' without weight; 'until proven otherwise' in Greek",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\x([0-9A-Fa-f]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const Rt = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "root.js"), "utf8");
+    const C = T.slice(T.indexOf("function BariatricCard"), T.indexOf("\nfunction ", T.indexOf("function BariatricCard") + 10));
+    const has = (x) => C.includes(x);
+    return [/BariatricCard, \{ lang, weight, height, sex, age \}/.test(Rt), has("const kid = ageGiven(age) && parseFloat(age) < 18, maybe = possibleKid(weight, age);"),
+      has("Οδηγία ενηλίκων (AAGBI/SOBA 2015) — δεν ισχύει για παιδιά") && has("Adult guideline (AAGBI/SOBA 2015) — does not apply to children") && /hint: \(kid \|\| maybe\) \?/.test(C),
+      !has("Super-obese") && has('"Class III (≥ 40)"') && has("BMI > 50: παράγοντας OS-MRS"),
+      ["<50 kg 20 mg ×1", "50–100 kg 40 mg ×1", "100–150 kg 40 mg ×2", ">150 kg 60 mg ×2", "3000–4000 IU ×2", "4000–6000 IU ×2", "10–15"].every((x) => C.split(x).length - 1 === 2) && !/anti-Xa/.test(C),
+      !has("25° κεφαλή-πάνω. ") && has("≥30° κεφαλή-πάνω (SOBA 2025· παλαιότερα 25°, Dixon 2005)") && has("≥30° head-up (SOBA 2025; previously 25°, Dixon 2005)") && has("βιντεολαρυγγοσκόπιο πρώτης γραμμής"),
+      !has("προσεκτική χρήση PCA") && !has("cautious PCA") && has("→ παρακολούθηση σε μονάδα επιπέδου 2 (AAGBI 2015)"),
+      has("· από IBW εκτός εύρους (<152 cm)") && has('v: w ? `${fmt(w)} kg` : "—"') && has("ολίσθηση band μέχρι αποδείξεως του εναντίου"),
+      T.split("doi:10.1111/anae.16647").length - 1].join(); })(), "true,true,true,true,true,true,true,true,1");
+check("v571 NEWS (author 02/12/2026, option α): a user coming from v551 sees exactly 571 (VRIII) and 563 (▶), el + en, newest first; a user on 570 sees 571 only; About date 02/12/2026",
+  run(`(() => { const f = (seen) => NEWS.filter((c) => c.v > seen).map((c) => c.v).join("+");
+    const n571 = NEWS.find((c) => c.v === 571), n563 = NEWS.find((c) => c.v === 563);
+    return [f(551), f(570), NEWS.map((c) => c.v).join(">"), n571.el.includes("(VRIII)") && n571.en === "New tool: Perioperative insulin infusion (VRIII) — Tools › Perioperative.", n563.en === "Lists: a ▶ button on every crisis — crisis mode opens with one tap."].join("|"); })()`) + "|" + require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").includes('const CONTENT_CHECKED = "02/12/2026";'),
+  "571+563|571|571>563>540>531|true|true|true");
 // Audit registry: every tool, drug, checklist, score and guideline in the app
 // must have an entry in audit/audit-registry.json (pending items are allowed).
 (function () {

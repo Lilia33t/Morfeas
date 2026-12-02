@@ -110,8 +110,9 @@ for (const zoomSteps of [0, 2]) {
   for (let i = 0, n = await groups.count(); i < n; i++) await groups.nth(i).click();
   const nt = await openEach(`${z} tool`);
   await tab(4).click(); const nl = await openEach(`${z} checklist`);
-  await fill("Βάρος", "18"); await fill("Ηλικία", "5");
+  // v562: the Lists tab has no patient strip, so the child is entered on the Peds tab
   await tab(3).click();
+  await fill("Βάρος", "18"); await fill("Ηλικία", "5");
   const panes = page.locator("#root button").filter({ hasText: /^(Προεγχειρητικά|Ζωτικά|Επείγοντα|Κρίσεις|Αναλγησία|Ανάπτυξη)$/ });
   const np = await panes.count();
   for (let i = 0; i < np; i++) { await panes.nth(i).click(); await page.waitForTimeout(80); await check(`${z} paediatric pane ${i + 1}`); }
@@ -478,6 +479,112 @@ for (const zoomSteps of [0, 2]) {
     await c9.close();
   }
   console.log("First-open notice, accept button: " + out.join("; "));
+}
+
+// v562 usability list 19–21 (and 29): at 360 x 780 px, 100% text, a patient of 70 kg / 45 years
+{
+  const c10 = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2 });
+  await withReact(c10);
+  await c10.addInitScript(() => { try { const J = (v) => JSON.stringify({ v, exp: null }); localStorage.setItem("aa_disclaimer_ok", J(2)); localStorage.setItem("aa_seen_ver", J(99999)); localStorage.setItem("aa_theme", J("light")); localStorage.setItem("aa_home_seen", J(true)); localStorage.setItem("aa_patient", J({ w: "70", a: "45", h: "172", s: "M" })); } catch (e) {} });
+  const p10 = await c10.newPage(); p10.on("pageerror", (e) => errors.push(e.message));
+  await p10.goto(`http://localhost:${PORT}/Morfeas/`); await p10.waitForTimeout(1200);
+  const navTo = (i) => p10.locator("div[data-nav] button").nth(i).click();
+  await navTo(4); await p10.waitForTimeout(500);
+  const lists = await p10.evaluate(() => {
+    const nb = document.querySelector("[data-nav-strip]").getBoundingClientRect().top;
+    const rows = [...document.querySelectorAll("button")].filter((b) => b.querySelector("span[aria-hidden]") === null && /\S/.test(b.innerText) && b.getBoundingClientRect().height > 44 && b.closest("[data-nav]") === null);
+    const crisis = [...document.querySelectorAll("div")].filter((d) => d.querySelector(":scope > div > button") && d.innerText && /☆|★/.test(d.innerText));
+    const inputs = document.querySelectorAll("input").length;
+    const bar = /Βάρος|Weight/.test(document.querySelector("main, body").innerText.split("\n").slice(0, 8).join(" "));
+    const fav = [...document.querySelectorAll("button[aria-label]")].filter((b) => /αγαπημέν|favourite|favorite/i.test(b.getAttribute("aria-label")) && b.getBoundingClientRect().bottom <= nb && b.getBoundingClientRect().top >= 0).length;
+    return { inputs, bar, fav, src: !!document.querySelector("[data-src-toggle]"), srcText: !!document.querySelector("[data-src-text]") };
+  });
+  if (lists.inputs !== 1) failures.push(`Lists: ${lists.inputs} search fields (one expected)`);
+  if (lists.bar) failures.push("Lists: patient strip still shown");
+  if (lists.fav < 4) failures.push(`Lists at 360 x 780: only ${lists.fav} crisis rows fully visible (at least 4)`);
+  if (!lists.src || lists.srcText) failures.push("Lists: sources not behind the i");
+  // v563 (task 22): ▶ on a crisis row opens crisis mode at once
+  const nPlay = await p10.locator("[data-crisis-play]").count();
+  if (nPlay < 40) failures.push(`Lists: only ${nPlay} ▶ buttons`);
+  await p10.locator('[data-crisis-play]').first().click(); await p10.waitForTimeout(400);
+  const cm = await p10.evaluate(() => [...document.body.children].some((e) => getComputedStyle(e).position === "fixed" || e.querySelector('[style*="position: fixed"]')));
+  if (!cm) failures.push("Lists: ▶ did not open crisis mode");
+  await p10.keyboard.press("Escape"); await p10.goto(`http://localhost:${PORT}/Morfeas/`); await p10.waitForTimeout(1000);
+  await navTo(2); await p10.waitForTimeout(400);
+  const toolInputs = await p10.evaluate(() => [...document.querySelectorAll("input")].filter((i) => !/^(Βάρος|Ηλικία|Ύψος|Weight|Age|Height)/.test(i.getAttribute("aria-label") || "")).length);
+  if (toolInputs !== 1) failures.push(`Tools: ${toolInputs} search fields (one expected)`);
+  await navTo(1); await p10.waitForTimeout(400);
+  const meds = await p10.evaluate(() => ({ info: (document.querySelector("[data-meds-info]") || {}).innerText || "", old: /Εισάγετε βάρος για υπολογισμό/.test(document.body.innerText) }));
+  if (!/kg/.test(meds.info) || meds.old) failures.push("Meds: info line wrong " + JSON.stringify(meds));
+  await p10.locator("[data-meds-tools]").click(); await p10.waitForTimeout(400);
+  if (!(await p10.locator("div[data-nav] button").nth(2).getAttribute("aria-current"))) failures.push("Meds: link does not open Tools");
+  await navTo(0); await p10.waitForTimeout(300);
+  for (const [q, tool] of [["νοραδρεναλίνη", "noradrenaline"], ["propofol", "propofol"], ["dexmedetomidine", "dexmedetomidine"]]) {
+    await p10.locator("input[aria-label]").filter({ hasNot: p10.locator("xx") }).last().fill(q); await p10.waitForTimeout(300);
+    const first = await p10.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.closest("[data-nav]") === null && x.innerText.includes("→")); const all = [...document.querySelectorAll("button[data-calc-first], button")].filter((x) => /αποτέλεσμ|result/.test(document.body.innerText)); return document.querySelector("button[data-calc-first]") ? document.querySelector("button[data-calc-first]").getAttribute("data-calc-first") : ""; });
+    if (first !== tool) failures.push(`search "${q}": calculator not first (${first})`);
+  }
+  console.log(`v562 at 360 x 780: Lists ${lists.fav} crisis rows visible, ${lists.inputs} search field; Meds info "${meds.info.replace(/\n/g, " ")}"`);
+  await c10.close();
+}
+
+// v568 VRIII (test 6): at 360 x 780 px, 100% text, level 1 of the card (down to "Learn more") fits on one screen,
+// for the tallest results (CBG 100 → stop box, CBG 600 → DKA/HHS warning), on every scale.
+{
+  const c11 = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2 });
+  await withReact(c11);
+  await c11.addInitScript(() => { try { const J = (v) => JSON.stringify({ v, exp: null }); localStorage.setItem("aa_disclaimer_ok", J(2)); localStorage.setItem("aa_seen_ver", J(99999)); localStorage.setItem("aa_theme", J("light")); localStorage.setItem("aa_home_seen", J(true)); localStorage.setItem("aa_patient", J({ w: "70", a: "45", h: "172", s: "M" })); } catch (e) {} });
+  const p11 = await c11.newPage(); p11.on("pageerror", (e) => errors.push(e.message));
+  await p11.goto(`http://localhost:${PORT}/Morfeas/`); await p11.waitForTimeout(1200);
+  await p11.locator("div[data-nav] button").nth(2).click(); await p11.waitForTimeout(400);
+  const toolSearch = p11.locator('#root input[placeholder*="Αναζήτηση εργαλείου"]');
+  await toolSearch.fill("VRIII"); await p11.waitForTimeout(300);
+  const groupsV = p11.locator('#root button[style*="padding: 8px 4px 2px"]');
+  for (let i = 0, n = await groupsV.count(); i < n; i++) { const t = await groupsV.nth(i).innerText(); if (/ΠΕΡΙΕΓΧΕΙΡΗΤΙΚΑ/.test(t) && !(await p11.locator("[data-vriii]").count()) && !(await p11.locator('#root div[data-row] > button:first-child', { hasText: "VRIII" }).count())) await groupsV.nth(i).click(); }
+  await p11.locator('#root div[data-row] > button:first-child', { hasText: "VRIII" }).first().click(); await p11.waitForTimeout(300);
+  let worst = 0, worstWhat = "";
+  for (const v of ["50", "100", "600", "250"]) for (const sc of ["reduced", "standard", "increased"]) {
+    await p11.locator("[data-vriii-cbg]").fill(v); await p11.locator(`[data-vriii-scale="${sc}"]`).click(); await p11.waitForTimeout(60);
+    const m = await p11.evaluate(() => {
+      const card = document.querySelector("[data-vriii]").closest('div[style*="border-radius: 14px"]');
+      const more = document.querySelector("[data-vriii-more]");
+      const nav = document.querySelector("[data-nav-strip]") || document.querySelector("div[data-nav]");
+      const tops = [...document.querySelectorAll("#root *")].filter((e) => { const p = getComputedStyle(e).position; const r = e.getBoundingClientRect(); return (p === "sticky" || p === "fixed") && r.top <= 1 && r.height < 300 && r.width > 200; });
+      const head = tops.reduce((a, e) => Math.max(a, e.getBoundingClientRect().bottom), 0);
+      return { h: Math.round(more.getBoundingClientRect().bottom - card.getBoundingClientRect().top), room: Math.round(nav.getBoundingClientRect().top - head), rate: (document.querySelector("[data-vriii-result]") || {}).getAttribute ? document.querySelector("[data-vriii-result]").getAttribute("data-vriii-result") : "" };
+    });
+    if (m.h - m.room > worst || !worstWhat) { worst = m.h - m.room; worstWhat = `CBG ${v} ${sc}: level 1 ${m.h} px, room ${m.room} px, rate ${m.rate}`; }
+  }
+  if (worst > 0) failures.push(`VRIII level 1 does not fit 360 x 780: ${worstWhat}`);
+  // the button in "Insulin & VRIII" opens the tool, even while the tools search holds another word
+  await toolSearch.fill("Περιεγχειρητική"); await p11.waitForTimeout(300);
+  await p11.locator('#root div[data-row] > button:first-child', { hasText: "Περιεγχειρητική ιατρική" }).first().click(); await p11.waitForTimeout(300);
+  await p11.locator("#root button", { hasText: /Διαβήτ/ }).first().click(); await p11.waitForTimeout(300);
+  await p11.locator("[data-open-vriii]").click(); await p11.waitForTimeout(700);
+  if (!(await p11.locator("[data-vriii]").count())) failures.push("VRIII: the button in 'Insulin & VRIII' does not open the tool");
+  // level 2 with the rate table: nothing wider than the card, current row marked
+  await p11.locator("[data-vriii-cbg]").fill("250"); await p11.locator("[data-vriii-more]").click(); await p11.waitForTimeout(200);
+  const t2 = await p11.evaluate(() => { const c = document.querySelector("[data-vriii]").getBoundingClientRect(), t = document.querySelector("[data-vriii-table] table").getBoundingClientRect();
+    return { wide: t.right > c.right + 1 || document.documentElement.scrollWidth > 360 || [...document.querySelectorAll("[data-vriii-table] th, [data-vriii-table] td")].some((h) => h.scrollWidth > h.clientWidth + 1), cur: (document.querySelector('[data-vriii-row][aria-current="true"]') || {}).getAttribute ? document.querySelector('[data-vriii-row][aria-current="true"]').getAttribute("data-vriii-row") : "" }; });
+  if (t2.wide || t2.cur !== "3") failures.push("VRIII table: " + JSON.stringify(t2));
+  console.log(`v568 VRIII at 360 x 780: worst case ${worstWhat}`);
+  await c11.close();
+}
+
+// v570 Ε23-1: Bariatric tool for a 15-year-old (165 cm, 90 kg): the adult-guideline note, no adult BMI class
+{
+  const c12 = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2 });
+  await withReact(c12);
+  await c12.addInitScript(() => { try { const J = (v) => JSON.stringify({ v, exp: null }); localStorage.setItem("aa_disclaimer_ok", J(2)); localStorage.setItem("aa_seen_ver", J(99999)); localStorage.setItem("aa_theme", J("light")); localStorage.setItem("aa_home_seen", J(true)); localStorage.setItem("aa_patient", J({ w: "90", a: "15", h: "165", s: "M" })); } catch (e) {} });
+  const p12 = await c12.newPage(); p12.on("pageerror", (e) => errors.push(e.message));
+  await p12.goto(`http://localhost:${PORT}/Morfeas/`); await p12.waitForTimeout(1200);
+  await p12.locator("div[data-nav] button").nth(2).click(); await p12.waitForTimeout(400);
+  await p12.locator('#root input[placeholder*="Αναζήτηση εργαλείου"]').fill("Βαριατρικός"); await p12.waitForTimeout(300);
+  await p12.locator('#root div[data-row] > button:first-child', { hasText: "Βαριατρικός" }).first().click(); await p12.waitForTimeout(300);
+  const b = await p12.evaluate(() => ({ note: !!document.querySelector("[data-bari-child]"), cls: /Class I \(30–35\)/.test(document.body.innerText), wide: document.documentElement.scrollWidth > 360 }));
+  if (!b.note || b.cls || b.wide) failures.push("Bariatric, 15 y: " + JSON.stringify(b));
+  console.log("v570 bariatric 15 y / 165 cm / 90 kg: " + JSON.stringify(b));
+  await c12.close();
 }
 
 await browser.close();

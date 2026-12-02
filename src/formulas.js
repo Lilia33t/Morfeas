@@ -308,6 +308,32 @@ function doseText(d, w, lang) {
   if (d.minAbs && (rawLo < d.minAbs || rawHi < d.minAbs)) expl += ` \u2192 min ${d.minAbs} ${baseUnit}`;
   return { base, calc: `${calc} ${baseUnit}`, capped, expl };
 }
+// v568 VRIII: one CBG (mg/dL) -> CPOC 2023 rate. No history, no escalation (specification 02/12/2026).
+// null = nothing to show (empty, not a number, 0 or negative) \u00B7 child = age <18 \u00B7 range = outside 20\u20131000 mg/dL.
+function vriiiRate(cbg, scale, age) {
+  const V = VRIII_SCALE;
+  const a = parseFloat(age);
+  if (isFinite(a) && a < 18) return { state: "child" };
+  const g = parseFloat(cbg);
+  if (!isFinite(g) || g <= 0) return null;
+  if (g < V.cbgMinMgdl || g > V.cbgMaxMgdl) return { state: "range", mgdl: g };
+  const mmol = g / V.mgdlPerMmol;
+  const band = V.bandsMmolUpper.findIndex((u) => mmol <= u);
+  const rates = V[scale] || V.standard;
+  return { state: "ok", mgdl: g, mmol, band, rate: rates[band], ml: rates[band] / V.unitsPerMl, hypo: rates[band] === 0, top: band === V.bandsMmolUpper.length - 1 };
+}
+function vriiiBandMgdl(i) {
+  const u = VRIII_SCALE.bandsMmolUpper, k = VRIII_SCALE.mgdlPerMmol;
+  if (i === 0) return "\u2264" + Math.round(u[0] * k);
+  if (i === u.length - 1) return ">" + Math.round(u[u.length - 2] * k);
+  return (Math.floor(u[i - 1] * k) + 1) + "\u2013" + Math.round(u[i] * k);
+}
+function vriiiBandLabel(i) {
+  const u = VRIII_SCALE.bandsMmolUpper, f = (x) => x.toFixed(1);
+  if (i === 0) return "\u2264" + f(u[0]);
+  if (i === u.length - 1) return ">" + f(u[u.length - 2]);
+  return f(u[i - 1] + 0.1) + "\u2013" + f(u[i]);
+}
 // Greek keyboards type a comma for the decimal point. Number fields are plain
 // text fields (inputMode "decimal") run through this: comma -> point, one
 // separator, digits only, an optional leading minus.

@@ -21,7 +21,8 @@ const problems = [];
 // 1. Everything the service worker caches for offline use.
 const sw = read("sw.js");
 const shell = (sw.match(/const APP_SHELL = \[([\s\S]*?)\];/) || [])[1] || "";
-const shellFiles = [...shell.matchAll(/"\.\/([^"]*)"/g)].map((m) => m[1]).filter(Boolean);
+const optional = (sw.match(/const OPTIONAL = \[([\s\S]*?)\];/) || [])[1] || "";
+const shellFiles = [...(shell + optional).matchAll(/"\.\/([^"]*)"/g)].map((m) => m[1]).filter(Boolean);
 
 // 2. Local scripts, styles, icons and the manifest named in index.html.
 const html = read("index.html");
