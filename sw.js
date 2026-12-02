@@ -1,6 +1,6 @@
 // Morfeas — service worker
 // Bump CACHE whenever anything in APP_SHELL changes, to force an update.
-const CACHE = "anesthesia-v551";
+const CACHE = "anesthesia-v571";
 
 const APP_SHELL = [
   "./",
@@ -22,6 +22,12 @@ const APP_SHELL = [
   "./icons/eae-logo-black.png",
   "./icons/eae-logo-white.png",
   "./fonts/commissioner.woff",
+];
+
+// Metronome sounds: cached for offline use, but a failed download never blocks
+// an update (the app plays a generated tone when a track is missing). If the
+// network fails, the copy held by the previous version is reused.
+const OPTIONAL = [
   "./audio/metro-100.m4a",
   "./audio/metro-110.m4a",
   "./audio/metro-120.m4a",
@@ -72,6 +78,11 @@ async function fillCache() {
     const old = await fromOlderCaches(u);
     if (old) await cache.put(u, old);
   }
+  for (const u of OPTIONAL) {
+    if (await addWithRetry(cache, fresh(u))) continue;
+    const old = await fromOlderCaches(u);
+    if (old) await cache.put(u, old);
+  }
   // An update must never replace a complete older copy with an incomplete one:
   // failing the install keeps the previous version working offline, and the
   // browser tries the update again later. A first install is allowed through,
@@ -88,7 +99,7 @@ self.addEventListener("activate", (event) => {
     const cache = await caches.open(CACHE);
     // Re-try anything that failed at install (a flaky first load used to leave
     // the app permanently broken offline).
-    for (const u of APP_SHELL.concat(REMOTE)) {
+    for (const u of APP_SHELL.concat(REMOTE, OPTIONAL)) {
       if (await cache.match(u, MATCH)) continue;
       if (await addWithRetry(cache, u.startsWith("http") ? u : fresh(u))) continue;
       const old = await fromOlderCaches(u);
