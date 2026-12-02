@@ -2847,15 +2847,15 @@ check("v568 VRIII 5: Greek and English have the same numbers in every text of th
     const labels = run("JSON.stringify([0,1,2,3,4,5,6].map(vriiiBandLabel))");
     return [pairs.length >= 30, bad.length === 0 ? "same" : JSON.stringify(bad[0]), labels, /Δώστε|Give /.test(C), /localStorage|storeSet|sessionStorage/.test(C)].join("|"); })(),
   "true|same|[\"≤6.0\",\"6.1–8.0\",\"8.1–11.0\",\"11.1–15.0\",\"15.1–20.0\",\"20.1–28.0\",\">28.0\"]|false|false");
-check("v568 VRIII place and links: Tools › Perioperative after 'Perioperative medicine'; search words ινσουλίνη/VRIII/αντλία/σάκχαρο; button from 'Insulin & VRIII'; hypo box and DKA/HHS warning (el + en); CPOC 2023 + ADA 2026 in Sources",
+check("v568 VRIII place and links (since v572: Tools › Calculators & Pharmacology, after Vasopressor infusions); search words ινσουλίνη/VRIII/αντλία/σάκχαρο; button from 'Insulin & VRIII'; hypo box and DKA/HHS warning (el + en); CPOC 2023 + ADA 2026 in Sources",
   (function () { const R = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "root.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
     const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
     const line = (R.match(/\{ id: "vriii"[^\n]*/) || [""])[0];
-    return [R.indexOf('{ id: "periop"') < R.indexOf('{ id: "vriii"') && R.indexOf('{ id: "vriii"') < R.indexOf('{ id: "gastricus"'), /group: "reference"/.test(line), ["ινσουλίνη", "VRIII", "αντλία", "σάκχαρο"].every((w) => line.includes(w)),
+    return [R.indexOf('{ id: "vaso"') < R.indexOf('{ id: "vriii"') && R.indexOf('{ id: "vriii"') < R.indexOf('{ id: "sedcalc"'), /group: "calc"/.test(line), ["ινσουλίνη", "VRIII", "αντλία", "σάκχαρο"].every((w) => line.includes(w)),
       /vriii: "complex"/.test(R), /sec\.id === "vriii" && React\.createElement\(VRIIICard, \{ lang, age \}\)/.test(R), /PeriopMedCard, \{ lang, openTool \}/.test(R), /"data-open-vriii": "1", onClick: \(\) => openTool\("vriii"\)/.test(T),
       T.includes("CBG ≤108 mg/dL (≤6.0 mmol/L): διακοπή αντλίας, αντιμετώπιση χαμηλής γλυκόζης, επανέλεγχος και επανέναρξη σε 20 min") && T.includes("CBG ≤108 mg/dL (≤6.0 mmol/L): stop the pump") && !T.includes("CBG <6 mmol/L"),
       T.includes("Αποκλείστε DKA/HHS — σε αυτές τα JBDS προβλέπουν FRIII, όχι VRIII") && T.includes("Exclude DKA/HHS"),
-      T.split("CPOC-DiabetesGuideline2023.pdf").length - 1, T.split("dc26-s016").length - 1, T.split("JBDS_09_IP_VRIII.pdf").length - 1, T.split("10.1089/dia.2006.8.598").length - 1].join(); })(), "true,true,true,true,true,true,true,true,true,2,2,2,2");
+      T.split("CPOC-DiabetesGuideline2023.pdf").length - 1, T.split("dc26-s016").length - 1, T.split("JBDS_09_IP_VRIII.pdf").length - 1, T.split("10.1089/dia.2006.8.598").length - 1].join(); })(), "true,true,true,true,true,true,true,true,true,1,1,1,2");
 check("v568 VRIII preparation (author 02/12/2026): 50 units + 49.5 mL NaCl 0.9% stated once (CPOC 2023); insulin syringe, priming the whole line with no volume (local protocol), non-return/one-way/anti-siphon valves, 24 h (JBDS 2014); adsorption (Goldberg 2006) — el + en",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
     const C = T.slice(T.indexOf("function VRIIICard"), T.indexOf("function GastricUSCard"));
@@ -2895,8 +2895,19 @@ check("v570 Ε23 bariatric (el + en): age passed; child/possible child → adult
 check("v571 NEWS (author 02/12/2026, option α): a user coming from v551 sees exactly 571 (VRIII) and 563 (▶), el + en, newest first; a user on 570 sees 571 only; About date 02/12/2026",
   run(`(() => { const f = (seen) => NEWS.filter((c) => c.v > seen).map((c) => c.v).join("+");
     const n571 = NEWS.find((c) => c.v === 571), n563 = NEWS.find((c) => c.v === 563);
-    return [f(551), f(570), NEWS.map((c) => c.v).join(">"), n571.el.includes("(VRIII)") && n571.en === "New tool: Perioperative insulin infusion (VRIII) — Tools › Perioperative.", n563.en === "Lists: a ▶ button on every crisis — crisis mode opens with one tap."].join("|"); })()`) + "|" + require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").includes('const CONTENT_CHECKED = "02/12/2026";'),
+    return [f(551), f(570), NEWS.map((c) => c.v).join(">"), n571.el.includes("(VRIII)") && n571.en === "New tool: Perioperative insulin infusion (VRIII) — Tools › Calculators & Pharmacology.", n563.en === "Lists: a ▶ button on every crisis — crisis mode opens with one tap."].join("|"); })()`) + "|" + require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").includes('const CONTENT_CHECKED = "02/12/2026";'),
   "571+563|571|571>563>540>531|true|true|true");
+check("v572 sources of v568–v570 in the classic format (no URLs, no clinical notes; titles McKechnie 2025, Dixon 2005, ESA 2018); VRIII in 'calc' after 'vaso'; NEWS 571 names the new place",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const Rt = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "root.js"), "utf8");
+    const want = ["McKechnie A, Iliff HA, Black R, Ahmad I, et al. Airway management in patients living with obesity: best practice recommendations from the Society for Obesity and Bariatric Anaesthesia. Anaesthesia 2025;80(9):1103–14. doi:10.1111/anae.16647",
+      "Dixon BJ, et al. Preoxygenation is more effective in the 25° head-up position than in the supine position in severely obese patients: a randomized controlled study. Anesthesiology 2005;102(6):1110–5. doi:10.1097/00000542-200506000-00009",
+      "European Guidelines on perioperative venous thromboembolism prophylaxis: Executive summary. Eur J Anaesthesiol 2018;35(2):77–83. doi:10.1097/EJA.0000000000000729",
+      "Version 3.0. October 2023.\",", "(JBDS-IP). The use of variable rate intravenous insulin infusion (VRIII) in medical inpatients. October 2014.\",",
+      "Diabetes Technol Ther 2006;8(5):598–601. doi:10.1089/dia.2006.8.598\",", "16. Diabetes care in the hospital: Standards of Care in Diabetes—2026. Diabetes Care 2026;49(Suppl 1). doi:10.2337/dc26-S016\","];
+    const gone = ["(PMC12351209)", "(PubMed 15915022)", "ESA VTE guidelines 2018 —", "— VRIII tool", "preparation, priming, valves, 24 h"];
+    const i = Rt.indexOf('{ id: "vaso"'), j = Rt.indexOf('{ id: "vriii"'), k = Rt.indexOf('{ id: "sedcalc"');
+    return [want.every((w) => T.includes(w)), gone.every((g) => !T.includes(g)), i < j && j < k && Rt.slice(j, Rt.indexOf("\n", j)).includes('group: "calc"'), run("NEWS.find((c) => c.v === 571).en").endsWith("Tools › Calculators & Pharmacology.")].join(); })(), "true,true,true,true");
 // Audit registry: every tool, drug, checklist, score and guideline in the app
 // must have an entry in audit/audit-registry.json (pending items are allowed).
 (function () {
