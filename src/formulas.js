@@ -49,6 +49,10 @@ const abw = (w, h, sex) => {
   if (!w || !ibw) return null;
   return ibw + 0.4 * (w - ibw);
 };
+// v582 \u039525-13: adult models carry the youngest age of their study/SmPC; with no age, a possible child (< 40 kg) fails.
+const tciAgeOk = (c, min, strict) => c.hasA ? (strict ? c.a > min : c.a >= min) : !c.pk;
+const tciAgeFail = (m, c) => m.ageMin != null && !tciAgeOk(c, m.ageMin, m.ageStrict);
+const tciValid = (m, c) => !tciAgeFail(m, c) && m.valid(c);
 const TCI_MODELS = [
   {
     id: "marsh",
@@ -61,8 +65,9 @@ const TCI_MODELS = [
     targetsEn: "Induction: initial target 4 \u00B5g/mL premedicated, 6 \u00B5g/mL unpremedicated \u00B7 lower over 55 years \u00B7 Maintenance 3\u20136 \u00B5g/mL \u00B7 Procedural sedation 0.5\u20132.5 \u00B5g/mL (low end in elderly ASA 3\u20134) \u00B7 ICU 0.2\u20132 \u00B5g/mL (Diprivan SmPC, Diprifusor system)",
     v1k: 0.228,
     // V1 = 0.228 L/kg
-    rangeEl: "\u0395\u03BD\u03AE\u03BB\u03B9\u03BA\u03B5\u03C2. \u0394\u03B5\u03BD \u03C7\u03C1\u03B7\u03C3\u03B9\u03BC\u03BF\u03C0\u03BF\u03B9\u03B5\u03AF \u03B7\u03BB\u03B9\u03BA\u03AF\u03B1 \u2014 \u03B1\u03C1\u03B3\u03AE \u03AD\u03BD\u03B1\u03C1\u03BE\u03B7 ke0 (0.26/min). \u03A5\u03C0\u03B5\u03C1\u03B5\u03BA\u03C4\u03AF\u03BC\u03B7\u03C3\u03B7 \u03C3\u03B5 \u03C0\u03B1\u03C7\u03CD\u03C3\u03B1\u03C1\u03BA\u03BF\u03C5\u03C2/\u03B7\u03BB\u03B9\u03BA\u03B9\u03C9\u03BC\u03AD\u03BD\u03BF\u03C5\u03C2.",
-    rangeEn: "Adults. Age-independent \u2014 slow ke0 (0.26/min). Overestimates in obese/elderly.",
+    rangeEl: "\u0395\u03BD\u03AE\u03BB\u03B9\u03BA\u03B5\u03C2 \u2014 \u03CC\u03C7\u03B9 \u226416 \u03B5\u03C4\u03CE\u03BD (SmPC Diprivan). \u0394\u03B5\u03BD \u03C7\u03C1\u03B7\u03C3\u03B9\u03BC\u03BF\u03C0\u03BF\u03B9\u03B5\u03AF \u03B7\u03BB\u03B9\u03BA\u03AF\u03B1 \u2014 \u03B1\u03C1\u03B3\u03AE \u03AD\u03BD\u03B1\u03C1\u03BE\u03B7 ke0 (0.26/min). \u03A5\u03C0\u03B5\u03C1\u03B5\u03BA\u03C4\u03AF\u03BC\u03B7\u03C3\u03B7 \u03C3\u03B5 \u03C0\u03B1\u03C7\u03CD\u03C3\u03B1\u03C1\u03BA\u03BF\u03C5\u03C2/\u03B7\u03BB\u03B9\u03BA\u03B9\u03C9\u03BC\u03AD\u03BD\u03BF\u03C5\u03C2.",
+    rangeEn: "Adults \u2014 not at 16 years or younger (Diprivan SmPC). Age-independent \u2014 slow ke0 (0.26/min). Overestimates in obese/elderly.",
+    ageMin: 16, ageStrict: true, ageNoteEl: ">16 \u03B5\u03C4\u03CE\u03BD (SmPC Diprivan)", ageNoteEn: "over 16 years (Diprivan SmPC)",
     valid: (c) => c.w >= 12
   },
   {
@@ -76,8 +81,9 @@ const TCI_MODELS = [
     targetsEn: "Ce (NHS Lothian local guide, not SmPC): rapid induction 4\u20136 \u00B5g/mL \u00B7 slow 1\u20133 \u00B5g/mL in 0.5\u20131 steps \u00B7 maintenance 3\u20136 \u00B5g/mL (2.5\u20134 with an opioid) \u00B7 waking 1\u20132 \u00B5g/mL \u00B7 titrate to clinical effect",
     v1Fixed: 4.27,
     // L (fixed small V1 → small bolus)
-    rangeEl: "Effect-site targeting. \u039C\u03B9\u03BA\u03C1\u03CC \u03C3\u03C4\u03B1\u03B8\u03B5\u03C1\u03CC V1 \u2192 \u03BC\u03B9\u03BA\u03C1\u03AC bolus. \u039F\u03A7\u0399 \u03C3\u03B5 \u03BD\u03BF\u03C3\u03BF\u03B3\u03CC\u03BD\u03BF \u03C0\u03B1\u03C7\u03C5\u03C3\u03B1\u03C1\u03BA\u03AF\u03B1 (\u03B1\u03C1\u03BD\u03B7\u03C4\u03B9\u03BA\u03CC LBM \u03C3\u03B5 \u03C5\u03C8\u03B7\u03BB\u03CC BMI).",
-    rangeEn: "Effect-site targeting. Small fixed V1 \u2192 small boluses. NOT for morbid obesity (LBM goes negative at high BMI).",
+    ageMin: 25, ageNoteEl: "\u03B5\u03B8\u03B5\u03BB\u03BF\u03BD\u03C4\u03AD\u03C2 25\u201381 \u03B5\u03C4\u03CE\u03BD (Schnider 1998)", ageNoteEn: "volunteers aged 25\u201381 (Schnider 1998)",
+    rangeEl: "Effect-site targeting. \u039C\u03B9\u03BA\u03C1\u03CC \u03C3\u03C4\u03B1\u03B8\u03B5\u03C1\u03CC V1 \u2192 \u03BC\u03B9\u03BA\u03C1\u03AC bolus. \u039F\u03A7\u0399 \u03C3\u03B5 \u03BD\u03BF\u03C3\u03BF\u03B3\u03CC\u03BD\u03BF \u03C0\u03B1\u03C7\u03C5\u03C3\u03B1\u03C1\u03BA\u03AF\u03B1: \u03C4\u03BF LBM \u03BA\u03B1\u03C4\u03AC James \u03C0\u03AD\u03C6\u03C4\u03B5\u03B9 \u03C0\u03B1\u03C1\u03AC\u03B4\u03BF\u03BE\u03B1 \u03C3\u03B5 BMI >42 (\u03AC\u03BD\u03B4\u03C1\u03B5\u03C2) \u03BA\u03B1\u03B9 ~37 (\u03B3\u03C5\u03BD\u03B1\u03AF\u03BA\u03B5\u03C2) (Absalom 2009)\u00B7 \u03B7 \u03B5\u03C6\u03B1\u03C1\u03BC\u03BF\u03B3\u03AE \u03B1\u03C0\u03BF\u03BA\u03BB\u03B5\u03AF\u03B5\u03B9 \u03B1\u03C0\u03CC BMI >35 \u03C3\u03C4\u03B9\u03C2 \u03B3\u03C5\u03BD\u03B1\u03AF\u03BA\u03B5\u03C2 (\u03B1\u03C5\u03C3\u03C4\u03B7\u03C1\u03CC\u03C4\u03B5\u03C1\u03BF \u03CC\u03C1\u03B9\u03BF).",
+    rangeEn: "Effect-site targeting. Small fixed V1 \u2192 small boluses. NOT for morbid obesity: James LBM falls paradoxically at BMI >42 (men) and ~37 (women) (Absalom 2009); the app excludes women from BMI >35 (stricter limit).",
     valid: (c) => {
       const lbm = lbmJames(c.w, c.h, c.s);
       const bmi = bmiCalc(c.w, c.h);
@@ -110,7 +116,7 @@ const TCI_MODELS = [
     targetType: "Cp (plasma)",
     targetsEl: "\u03A7\u03C9\u03C1\u03AF\u03C2 \u03B5\u03C0\u03B9\u03B2\u03B5\u03B2\u03B1\u03B9\u03C9\u03BC\u03AD\u03BD\u03BF\u03C5\u03C2 \u03C3\u03C4\u03CC\u03C7\u03BF\u03C5\u03C2 \u03B1\u03C0\u03CC \u03C0\u03B7\u03B3\u03AE \u2014 \u03C4\u03B9\u03C4\u03BB\u03BF\u03C0\u03BF\u03AF\u03B7\u03C3\u03B7 \u03C3\u03C4\u03BF \u03BA\u03BB\u03B9\u03BD\u03B9\u03BA\u03CC \u03B1\u03C0\u03BF\u03C4\u03AD\u03BB\u03B5\u03C3\u03BC\u03B1 \u03BA\u03B1\u03B9 \u03BA\u03B1\u03C4\u03AC \u03C4\u03BF \u03C4\u03BF\u03C0\u03B9\u03BA\u03CC \u03C0\u03C1\u03C9\u03C4\u03CC\u03BA\u03BF\u03BB\u03BB\u03BF.",
     targetsEn: "No source-verified targets \u2014 titrate to clinical effect and local protocol.",
-    v1k: 0.41,
+    v1k: 0.52, // Kataria 1994: V1 0.52 L/kg (v582 \u039525-11; was 0.41)
     rangeEl: "Η μελέτη αφορά παιδιά 3–11 ετών (Kataria 1994)· οι υλοποιήσεις το επεκτείνουν έως 16 ετών, ≥15 kg (NYSORA).",
     rangeEn: "The study covered children aged 3\u201311 yr (Kataria 1994); implementations extend it to 16 yr, \u226515 kg (NYSORA).",
     valid: (c) => c.a >= 3 && c.a <= 16 && c.w >= 15
@@ -139,11 +145,15 @@ const TCI_MODELS = [
     targetsEl: "\u0395\u03C0\u03B1\u03B3\u03C9\u03B3\u03AE & \u03C7\u03B5\u03B9\u03C1\u03BF\u03C5\u03C1\u03B3\u03B5\u03AF\u03BF 3\u20138 ng/mL \u00B7 \u03AD\u03C9\u03C2 15 ng/mL \u03C3\u03B5 \u03B9\u03B4\u03B9\u03B1\u03AF\u03C4\u03B5\u03C1\u03B1 \u03B5\u03C0\u03CE\u03B4\u03C5\u03BD\u03B1 \u03B5\u03C1\u03B5\u03B8\u03AF\u03C3\u03BC\u03B1\u03C4\u03B1 \u00B7 >65 \u03B5\u03C4\u03CE\u03BD \u03B1\u03C1\u03C7\u03B9\u03BA\u03AC 1.5\u20134 ng/mL \u00B7 TCI \u03BC\u03B5 \u03B1\u03C5\u03C4\u03CC\u03BC\u03B1\u03C4\u03B7 \u03B1\u03BD\u03B1\u03C0\u03BD\u03BF\u03AE: \u03B4\u03B5\u03BD \u03C5\u03C0\u03AC\u03C1\u03C7\u03B5\u03B9 \u03C4\u03B5\u03BA\u03BC\u03B7\u03C1\u03AF\u03C9\u03C3\u03B7 (SmPC Ultiva)",
     targetsEn: "Induction & surgery 3\u20138 ng/mL \u00B7 up to 15 ng/mL for particularly stimulating procedures \u00B7 over 65 years initially 1.5\u20134 ng/mL \u00B7 TCI with spontaneous ventilation: no documentation to support it (Ultiva SmPC)",
     v1Fn: (c) => 5.1 - 0.0201 * (c.a - 40) + 0.072 * (lbmJames(c.w, c.h, c.s) - 55),
-    rangeEl: "\u0392\u03B1\u03C3\u03AF\u03B6\u03B5\u03C4\u03B1\u03B9 \u03C3\u03B5 LBM (James). \u0394\u03CC\u03C3\u03B7 \u2193 \u03BC\u03B5 \u03B7\u03BB\u03B9\u03BA\u03AF\u03B1. \u039F\u03A7\u0399 \u03B1\u03BE\u03B9\u03CC\u03C0\u03B9\u03C3\u03C4\u03BF \u03C3\u03B5 \u03BD\u03BF\u03C3\u03BF\u03B3\u03CC\u03BD\u03BF \u03C0\u03B1\u03C7\u03C5\u03C3\u03B1\u03C1\u03BA\u03AF\u03B1 (LBM).",
-    rangeEn: "LBM-based (James). Dose \u2193 with age. Unreliable in morbid obesity (LBM).",
+    rangeEl: "\u0392\u03B1\u03C3\u03AF\u03B6\u03B5\u03C4\u03B1\u03B9 \u03C3\u03B5 LBM (James). \u0394\u03CC\u03C3\u03B7 \u2193 \u03BC\u03B5 \u03B7\u03BB\u03B9\u03BA\u03AF\u03B1. \u039F\u03A7\u0399 \u03B1\u03BE\u03B9\u03CC\u03C0\u03B9\u03C3\u03C4\u03BF \u03C3\u03B5 \u03BD\u03BF\u03C3\u03BF\u03B3\u03CC\u03BD\u03BF \u03C0\u03B1\u03C7\u03C5\u03C3\u03B1\u03C1\u03BA\u03AF\u03B1: \u03C4\u03BF LBM \u03BA\u03B1\u03C4\u03AC James \u03C0\u03AD\u03C6\u03C4\u03B5\u03B9 \u03C3\u03B5 BMI >42 (\u03AC\u03BD\u03B4\u03C1\u03B5\u03C2) \u03BA\u03B1\u03B9 ~37 (\u03B3\u03C5\u03BD\u03B1\u03AF\u03BA\u03B5\u03C2) (Absalom 2009)\u00B7 \u03B7 \u03B5\u03C6\u03B1\u03C1\u03BC\u03BF\u03B3\u03AE \u03B1\u03C0\u03BF\u03BA\u03BB\u03B5\u03AF\u03B5\u03B9 \u03B1\u03C0\u03CC BMI >35 \u03C3\u03C4\u03B9\u03C2 \u03B3\u03C5\u03BD\u03B1\u03AF\u03BA\u03B5\u03C2 (\u03B1\u03C5\u03C3\u03C4\u03B7\u03C1\u03CC\u03C4\u03B5\u03C1\u03BF \u03CC\u03C1\u03B9\u03BF).",
+    rangeEn: "LBM-based (James). Dose \u2193 with age. Unreliable in morbid obesity: James LBM falls at BMI >42 (men) and ~37 (women) (Absalom 2009); the app excludes women from BMI >35 (stricter limit).",
+    ageMin: 20, ageNoteEl: "\u03BC\u03B5\u03BB\u03AD\u03C4\u03B7 20\u201385 \u03B5\u03C4\u03CE\u03BD (Minto 1997)", ageNoteEn: "study aged 20\u201385 (Minto 1997)",
     valid: (c) => {
       const lbm = lbmJames(c.w, c.h, c.s);
-      return c.w >= 30 && lbm > 0;
+      const bmi = bmiCalc(c.w, c.h);
+      // v582 \u039525-14: same BMI rule as Schnider (James LBM falls at high BMI)
+      const bad = c.s === "M" && bmi > 42 || c.s === "F" && bmi > 35;
+      return c.w >= 30 && lbm > 0 && !bad;
     },
     warnEl: "\u039D\u03BF\u03C3\u03BF\u03B3\u03CC\u03BD\u03BF\u03C2 \u03C0\u03B1\u03C7\u03C5\u03C3\u03B1\u03C1\u03BA\u03AF\u03B1: \u03C4\u03BF LBM (James) \u03B3\u03AF\u03BD\u03B5\u03C4\u03B1\u03B9 \u03B1\u03BD\u03B1\u03BE\u03B9\u03CC\u03C0\u03B9\u03C3\u03C4\u03BF \u2014 \u03C0\u03C1\u03BF\u03C4\u03B9\u03BC\u03AE\u03C3\u03C4\u03B5 Eleveld.",
     warnEn: "Morbid obesity: James LBM unreliable \u2014 prefer Eleveld."
@@ -172,9 +182,10 @@ const TCI_MODELS = [
     targetsEn: "No source-verified targets \u2014 titrate to clinical effect and local protocol.",
     v1Fixed: 14.3,
     // Gepts 1995: Vc 14.3 L, not weight-adjusted
-    rangeEl: "\u0397\u03BB\u03B9\u03BA\u03AF\u03B1 \u226512 \u03B5\u03C4\u03CE\u03BD. \u03A4\u03BF \u03BC\u03BF\u03BD\u03C4\u03AD\u03BB\u03BF \u0394\u0395\u039D \u03C0\u03C1\u03BF\u03C3\u03B1\u03C1\u03BC\u03CC\u03B6\u03B5\u03C4\u03B1\u03B9 \u03C3\u03C4\u03BF \u03B2\u03AC\u03C1\u03BF\u03C2 (Vc 14.3 L \u03B3\u03B9\u03B1 \u03CC\u03BB\u03BF\u03C5\u03C2).",
-    rangeEn: "Age 12 years and over. The model is NOT weight-adjusted (Vc 14.3 L for everyone).",
-    valid: (c) => !c.hasA || c.a >= 12
+    rangeEl: "\u039C\u03B5\u03BB\u03AD\u03C4\u03B7 \u03C3\u03B5 \u03B1\u03C3\u03B8\u03B5\u03BD\u03B5\u03AF\u03C2 14\u201368 \u03B5\u03C4\u03CE\u03BD (Gepts 1995). \u03A4\u03BF \u03BC\u03BF\u03BD\u03C4\u03AD\u03BB\u03BF \u0394\u0395\u039D \u03C0\u03C1\u03BF\u03C3\u03B1\u03C1\u03BC\u03CC\u03B6\u03B5\u03C4\u03B1\u03B9 \u03C3\u03C4\u03BF \u03B2\u03AC\u03C1\u03BF\u03C2 (Vc 14.3 L \u03B3\u03B9\u03B1 \u03CC\u03BB\u03BF\u03C5\u03C2).",
+    rangeEn: "Study in patients aged 14\u201368 (Gepts 1995). The model is NOT weight-adjusted (Vc 14.3 L for everyone).",
+    ageMin: 14, ageNoteEl: "\u03BC\u03B5\u03BB\u03AD\u03C4\u03B7 14\u201368 \u03B5\u03C4\u03CE\u03BD (Gepts 1995)", ageNoteEn: "study aged 14\u201368 (Gepts 1995)",
+    valid: (c) => true
   },
   {
     id: "maitre",
@@ -186,8 +197,9 @@ const TCI_MODELS = [
     targetsEn: "No source-verified targets \u2014 titrate to clinical effect and local protocol.",
     v1Fn: (c) => (c.s === "F" ? 0.128 : 0.111) * c.w,
     // Maitre 1987: V1 0.111 L/kg, x1.15 in women
-    rangeEl: "\u0395\u03BD\u03AE\u03BB\u03B9\u03BA\u03B5\u03C2. \u03A0\u03C1\u03BF\u03C3\u03B1\u03C1\u03BC\u03BF\u03B3\u03AE \u03B3\u03B9\u03B1 \u03B7\u03BB\u03B9\u03BA\u03AF\u03B1 & \u03C6\u03CD\u03BB\u03BF.",
-    rangeEn: "Adults. Adjusts for age & sex.",
+    rangeEl: "\u0395\u03BD\u03AE\u03BB\u03B9\u03BA\u03B5\u03C2 (\u226518 \u03B5\u03C4\u03CE\u03BD). \u03A0\u03C1\u03BF\u03C3\u03B1\u03C1\u03BC\u03BF\u03B3\u03AE \u03B3\u03B9\u03B1 \u03B7\u03BB\u03B9\u03BA\u03AF\u03B1 & \u03C6\u03CD\u03BB\u03BF.",
+    rangeEn: "Adults (18 years and over). Adjusts for age & sex.",
+    ageMin: 18, ageNoteEl: "\u03B5\u03BD\u03AE\u03BB\u03B9\u03BA\u03B5\u03C2 \u226518 \u03B5\u03C4\u03CE\u03BD", ageNoteEn: "adults 18 years and over",
     valid: (c) => c.w >= 20
   },
   {
@@ -203,6 +215,9 @@ const TCI_MODELS = [
     noBolus: true,
     rangeEl: "\u03A5\u03B3\u03B9\u03B5\u03AF\u03C2 \u03B5\u03B8\u03B5\u03BB\u03BF\u03BD\u03C4\u03AD\u03C2. \u03A0\u03BF\u03BB\u03CD \u03BC\u03B9\u03BA\u03C1\u03CC V1 (1.78 L/70 kg) \u2014 \u03B7 \u03B1\u03C1\u03C7\u03B9\u03BA\u03AE \u03C0\u03BF\u03C3\u03CC\u03C4\u03B7\u03C4\u03B1 \u03B4\u03B5\u03BD \u03B1\u03BD\u03C4\u03B9\u03C3\u03C4\u03BF\u03B9\u03C7\u03B5\u03AF \u03C3\u03B5 \u03B4\u03CC\u03C3\u03B7 \u03C6\u03CC\u03C1\u03C4\u03B9\u03C3\u03B7\u03C2, \u03B3\u03B9\u2019 \u03B1\u03C5\u03C4\u03CC \u03B4\u03B5\u03BD \u03B5\u03BC\u03C6\u03B1\u03BD\u03AF\u03B6\u03B5\u03C4\u03B1\u03B9. \u03A6\u03CC\u03C1\u03C4\u03B9\u03C3\u03B7 \u03C3\u03B5 10 min \u03B3\u03B9\u03B1 \u03B1\u03C0\u03BF\u03C6\u03C5\u03B3\u03AE \u03C5\u03C0\u03B5\u03C1\u03C4\u03B1\u03C3\u03B9\u03BA\u03AE\u03C2/\u03B2\u03C1\u03B1\u03B4\u03C5\u03BA\u03B1\u03C1\u03B4\u03B9\u03BA\u03AE\u03C2 \u03B1\u03C0\u03AC\u03BD\u03C4\u03B7\u03C3\u03B7\u03C2. \u03A0\u03B5\u03C1\u03B9\u03B5\u03C0\u03B5\u03BC\u03B2\u03B1\u03C4\u03B9\u03BA\u03AE \u03BA\u03B1\u03C4\u03B1\u03C3\u03C4\u03BF\u03BB\u03AE.",
     rangeEn: "Healthy volunteers. Very small V1 (1.78 L/70 kg) \u2014 the initial amount is not a loading dose, so it is not shown. Load over 10 min to avoid a hypertensive/bradycardic response. Procedural sedation.",
+    ageMin: 18, ageNoteEl: "\u03C5\u03B3\u03B9\u03B5\u03AF\u03C2 \u03B5\u03B8\u03B5\u03BB\u03BF\u03BD\u03C4\u03AD\u03C2 20\u201370 \u03B5\u03C4\u03CE\u03BD, BMI \u226429 (Morse 2021)\u00B7 \u03CC\u03C1\u03B9\u03BF \u03B5\u03C6\u03B1\u03C1\u03BC\u03BF\u03B3\u03AE\u03C2 \u226518 \u03B5\u03C4\u03CE\u03BD", ageNoteEn: "healthy volunteers aged 20\u201370, BMI \u226429 (Morse 2021); app limit 18 years and over",
+    caution: (c) => c.h > 0 && bmiCalc(c.w, c.h) > 30,
+    cautionEl: "BMI >30: \u03B5\u03BA\u03C4\u03CC\u03C2 \u03C4\u03BF\u03C5 \u03C0\u03BB\u03B7\u03B8\u03C5\u03C3\u03BC\u03BF\u03CD \u03C4\u03B7\u03C2 \u03BC\u03B5\u03BB\u03AD\u03C4\u03B7\u03C2 (BMI 20.6\u201329.3, Morse 2021).", cautionEn: "BMI >30: outside the study population (BMI 20.6\u201329.3, Morse 2021).",
     valid: (c) => c.w >= 30
   }
 ];
@@ -640,11 +655,13 @@ const PATIENT_TTL = 60 * 60 * 1e3;
 const scrToMgdl = (scr, unit) => (unit === "umol" ? scr / 88.4 : scr);
 const crclCG = (age, weightKg, scrMgdl, sex) => {
   if (!(age > 0) || !(weightKg > 0) || !(scrMgdl > 0)) return null;
+  if (sex !== "M" && sex !== "F") return null; // v580 \u039525-2: no sex \u2192 no value (never the male result)
   const v = ((140 - age) * weightKg) / (72 * scrMgdl);
   return sex === "F" ? v * 0.85 : v;
 };
 const egfrCKDEPI2021 = (age, scrMgdl, sex) => {
   if (!(age > 0) || !(scrMgdl > 0)) return null;
+  if (sex !== "M" && sex !== "F") return null; // v580 \u039525-2
   const female = sex === "F";
   const k = female ? 0.7 : 0.9;
   const a = female ? -0.241 : -0.302;

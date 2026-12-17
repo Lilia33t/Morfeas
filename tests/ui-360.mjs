@@ -587,6 +587,171 @@ for (const zoomSteps of [0, 2]) {
   await c12.close();
 }
 
+// v575 Ε24: local anaesthetic limits — 95 kg / 150 cm woman (lean weight), 18 kg without age (possible child)
+for (const [pt, want] of [[{ w: "95", a: "45", h: "150", s: "F" }, "lbw"], [{ w: "18", a: "", h: "", s: "M" }, "maybe"]]) {
+  const c13 = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2 });
+  await withReact(c13);
+  await c13.addInitScript((pt) => { try { const J = (v) => JSON.stringify({ v, exp: null }); localStorage.setItem("aa_disclaimer_ok", J(2)); localStorage.setItem("aa_seen_ver", J(99999)); localStorage.setItem("aa_theme", J("light")); localStorage.setItem("aa_home_seen", J(true)); localStorage.setItem("aa_patient", J(pt)); } catch (e) {} }, pt);
+  const p13 = await c13.newPage(); p13.on("pageerror", (e) => errors.push(e.message));
+  await p13.goto(`http://localhost:${PORT}/Morfeas/`); await p13.waitForTimeout(1200);
+  await p13.locator("div[data-nav] button").nth(2).click(); await p13.waitForTimeout(400);
+  await p13.locator('#root input[placeholder*="Αναζήτηση εργαλείου"]').fill("τοπικών"); await p13.waitForTimeout(300);
+  await p13.locator('#root div[data-row] > button:first-child', { hasText: /τοπικών/ }).first().click(); await p13.waitForTimeout(300);
+  const r = await p13.evaluate((want) => { const b = [...document.querySelectorAll("#root button")].find((x) => x.textContent.trim() === "Bupivacaine"); if (b) b.click(); return 0; }, want);
+  await p13.waitForTimeout(200);
+  const m = await p13.evaluate(() => ({ ob: (document.querySelector("[data-la-obesity]") || {}).getAttribute ? document.querySelector("[data-la-obesity]").getAttribute("data-la-obesity") : "", kid: (document.querySelector("[data-la-child]") || {}).getAttribute ? document.querySelector("[data-la-child]").getAttribute("data-la-child") : "", txt: document.body.innerText, wide: document.documentElement.scrollWidth > 360 }));
+  const ok = want === "lbw" ? m.ob === "lbw" && /\b92(\.\d)? mg\b/.test(m.txt) : m.kid === "maybe" && !/\b36 mg\b/.test(m.txt);
+  if (!ok || m.wide) failures.push(`LA limits ${JSON.stringify(pt)}: ${JSON.stringify({ ob: m.ob, kid: m.kid, wide: m.wide })}`);
+  console.log(`v575 LA limits ${pt.w} kg: ${want} ${ok ? "OK" : "FAIL"}`);
+  await c13.close();
+}
+
+// v576 Ε24β: postoperative analgesia — 45 kg adult (paracetamol 15 mg/kg), 8 kg without age (possible child), 10 y / 30 kg (child)
+for (const [pt, want] of [[{ w: "45", a: "40", h: "", s: "F" }, "adult"], [{ w: "8", a: "", h: "", s: "M" }, "maybe"], [{ w: "30", a: "10", h: "", s: "M" }, "1"]]) {
+  const c14 = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2 });
+  await withReact(c14);
+  await c14.addInitScript((pt) => { try { const J = (v) => JSON.stringify({ v, exp: null }); localStorage.setItem("aa_disclaimer_ok", J(2)); localStorage.setItem("aa_seen_ver", J(99999)); localStorage.setItem("aa_theme", J("light")); localStorage.setItem("aa_home_seen", J(true)); localStorage.setItem("aa_patient", J(pt)); } catch (e) {} }, pt);
+  const p14 = await c14.newPage(); p14.on("pageerror", (e) => errors.push(e.message));
+  await p14.goto(`http://localhost:${PORT}/Morfeas/`); await p14.waitForTimeout(1200);
+  await p14.locator("div[data-nav] button").nth(2).click(); await p14.waitForTimeout(400);
+  await p14.locator('#root input[placeholder*="Αναζήτηση εργαλείου"]').fill("μετεγχειρητική"); await p14.waitForTimeout(300);
+  await p14.locator('#root div[data-row] > button:first-child', { hasText: /μετεγχειρητική αναλγησία/ }).first().click(); await p14.waitForTimeout(300);
+  const m = await p14.evaluate(() => { const k = document.querySelector("[data-postop-child]"); return { kid: k ? k.getAttribute("data-postop-child") : "", txt: document.body.innerText, wide: document.documentElement.scrollWidth > 360 }; });
+  const ok = want === "adult" ? m.kid === "" && m.txt.includes("15 mg/kg (= 675 mg)") && m.txt.includes("(= 2700 mg, ≤3 g)") : m.kid === want && !/= \d/.test(m.txt) && m.txt.includes("Δόσεις ενηλίκων");
+  if (!ok || m.wide) failures.push(`postop analgesia ${JSON.stringify(pt)}: ${JSON.stringify({ kid: m.kid, wide: m.wide })}`);
+  console.log(`v576 postop analgesia ${pt.w} kg / ${pt.a || "no age"}: ${want} ${ok ? "OK" : "FAIL"}`);
+  await c14.close();
+}
+
+// v578 Ε24-15: neuraxial maximum volumes — 95 kg / 150 cm woman (lean weight, 18.5 mL), 18 kg without age (possible child)
+for (const [pt, want] of [[{ w: "95", a: "45", h: "150", s: "F" }, "lbw"], [{ w: "18", a: "", h: "", s: "M" }, "maybe"]]) {
+  const c15 = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2 });
+  await withReact(c15);
+  await c15.addInitScript((pt) => { try { const J = (v) => JSON.stringify({ v, exp: null }); localStorage.setItem("aa_disclaimer_ok", J(2)); localStorage.setItem("aa_seen_ver", J(99999)); localStorage.setItem("aa_theme", J("light")); localStorage.setItem("aa_home_seen", J(true)); localStorage.setItem("aa_patient", J(pt)); } catch (e) {} }, pt);
+  const p15 = await c15.newPage(); p15.on("pageerror", (e) => errors.push(e.message));
+  await p15.goto(`http://localhost:${PORT}/Morfeas/`); await p15.waitForTimeout(1200);
+  await p15.locator("div[data-nav] button").nth(2).click(); await p15.waitForTimeout(400);
+  await p15.locator('#root input[placeholder*="Αναζήτηση εργαλείου"]').fill("Νευραξονική"); await p15.waitForTimeout(300);
+  await p15.locator('#root div[data-row] > button:first-child', { hasText: /Νευραξονική & Περιοχική/ }).first().click(); await p15.waitForTimeout(300);
+  const m = await p15.evaluate(() => { const o = document.querySelector("[data-neur-obesity]"), k = document.querySelector("[data-neur-child]"); return { ob: o ? o.getAttribute("data-neur-obesity") : "", kid: k ? k.getAttribute("data-neur-child") : "", txt: document.body.innerText, wide: document.documentElement.scrollWidth > 360 }; });
+  const ok = want === "lbw" ? m.ob === "lbw" && /\b18\.5 mL\b/.test(m.txt) && (m.txt.match(/\b18\.5 mL\b/g) || []).length === 3 : m.kid === "maybe" && !/\b27 mL\b/.test(m.txt);
+  if (!ok || m.wide) failures.push(`neuraxial volumes ${JSON.stringify(pt)}: ${JSON.stringify({ ob: m.ob, kid: m.kid, wide: m.wide })}`);
+  console.log(`v578 neuraxial volumes ${pt.w} kg: ${want} ${ok ? "OK" : "FAIL"}`);
+  await c15.close();
+}
+
+// v580 Ε25-1: quick calculators — 15 kg without age (possible child: no adult values), 70 kg / 40 y (adult values)
+for (const [pt, want] of [[{ w: "15", a: "", h: "", s: "M" }, "maybe"], [{ w: "70", a: "40", h: "175", s: "M" }, "adult"]]) {
+  const c16 = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2 });
+  await withReact(c16);
+  await c16.addInitScript((pt) => { try { const J = (v) => JSON.stringify({ v, exp: null }); localStorage.setItem("aa_disclaimer_ok", J(2)); localStorage.setItem("aa_seen_ver", J(99999)); localStorage.setItem("aa_theme", J("light")); localStorage.setItem("aa_home_seen", J(true)); localStorage.setItem("aa_patient", J(pt)); } catch (e) {} }, pt);
+  const p16 = await c16.newPage(); p16.on("pageerror", (e) => errors.push(e.message));
+  await p16.goto(`http://localhost:${PORT}/Morfeas/`); await p16.waitForTimeout(1200);
+  await p16.locator("div[data-nav] button").nth(2).click(); await p16.waitForTimeout(400);
+  await p16.locator('#root input[placeholder*="Αναζήτηση εργαλείου"]').fill("Γρήγοροι"); await p16.waitForTimeout(300);
+  await p16.locator('#root div[data-row] > button:first-child', { hasText: /Γρήγοροι υπολογιστές/ }).first().click(); await p16.waitForTimeout(300);
+  const m = await p16.evaluate(() => { const k = document.querySelector("[data-quick-child]"), a = document.querySelector("[data-quick-adult]"); return { kid: k ? k.getAttribute("data-quick-child") : "", adult: !!a, mmol: /mmol\/h/.test(document.body.innerText), wide: document.documentElement.scrollWidth > 360 }; });
+  const ok = want === "adult" ? m.adult && m.kid === "" && m.mmol : m.kid === want && !m.adult && !m.mmol;
+  if (!ok || m.wide) failures.push(`quick calculators ${JSON.stringify(pt)}: ${JSON.stringify(m)}`);
+  console.log(`v580 quick calculators ${pt.w} kg: ${want} ${ok ? "OK" : "FAIL"}`);
+  await c16.close();
+}
+
+// v581 Ε25-5: sedation — 15 kg without age (possible child: red band, no dose), 70 kg / 40 y (adult doses); noradrenaline "base" buttons fit 360 px
+for (const [pt, want] of [[{ w: "15", a: "", h: "", s: "M" }, "maybe"], [{ w: "70", a: "40", h: "175", s: "M" }, "adult"]]) {
+  const c17 = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2 });
+  await withReact(c17);
+  await c17.addInitScript((pt) => { try { const J = (v) => JSON.stringify({ v, exp: null }); localStorage.setItem("aa_disclaimer_ok", J(2)); localStorage.setItem("aa_seen_ver", J(99999)); localStorage.setItem("aa_theme", J("light")); localStorage.setItem("aa_home_seen", J(true)); localStorage.setItem("aa_patient", J(pt)); } catch (e) {} }, pt);
+  const p17 = await c17.newPage(); p17.on("pageerror", (e) => errors.push(e.message));
+  await p17.goto(`http://localhost:${PORT}/Morfeas/`); await p17.waitForTimeout(1200);
+  await p17.locator("div[data-nav] button").nth(2).click(); await p17.waitForTimeout(400);
+  await p17.locator('#root input[placeholder*="Αναζήτηση εργαλείου"]').fill("Καταστολή"); await p17.waitForTimeout(300);
+  await p17.locator('#root div[data-row] > button:first-child', { hasText: /Καταστολή/ }).first().click(); await p17.waitForTimeout(300);
+  const m = await p17.evaluate(() => ({ kid: !!document.querySelector("[data-sed-child]"), mlh: /\d mL\/h/.test(document.body.innerText), wide: document.documentElement.scrollWidth > 360 }));
+  const ok = want === "adult" ? !m.kid && m.mlh : m.kid && !m.mlh;
+  if (!ok || m.wide) failures.push(`sedation ${JSON.stringify(pt)}: ${JSON.stringify(m)}`);
+  console.log(`v581 sedation ${pt.w} kg: ${want} ${ok ? "OK" : "FAIL"}`);
+  if (want === "adult") {
+    await p17.locator('#root input[placeholder*="Αναζήτηση εργαλείου"]').fill("αγγειοσυσπαστικών"); await p17.waitForTimeout(300);
+    const vb = p17.locator('#root div[data-row] > button:first-child', { hasText: /Έγχυση αγγειοσυσπαστικών/ }).first();
+    if (await vb.count()) { await vb.click(); await p17.waitForTimeout(300); }
+    const v = await p17.evaluate(() => ({ base: /4 mg βάσης\/50 mL \(80 µg\/mL\)/.test(document.body.innerText), wide: document.documentElement.scrollWidth > 360 }));
+    if (!v.base || v.wide) failures.push(`noradrenaline base buttons: ${JSON.stringify(v)}`);
+    console.log(`v581 noradrenaline base buttons: ${v.base && !v.wide ? "OK" : "FAIL"}`);
+  }
+  await c17.close();
+}
+
+// v583 Ε25-18: spirometry with FEV₁ only → "DLCO is needed too", no "Low risk"
+{
+  const c18 = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2 });
+  await withReact(c18);
+  await c18.addInitScript(() => { try { const J = (v) => JSON.stringify({ v, exp: null }); localStorage.setItem("aa_disclaimer_ok", J(2)); localStorage.setItem("aa_seen_ver", J(99999)); localStorage.setItem("aa_theme", J("light")); localStorage.setItem("aa_home_seen", J(true)); localStorage.setItem("aa_patient", J({ w: "70", a: "60", h: "175", s: "M" })); } catch (e) {} });
+  const p18 = await c18.newPage(); p18.on("pageerror", (e) => errors.push(e.message));
+  await p18.goto(`http://localhost:${PORT}/Morfeas/`); await p18.waitForTimeout(1200);
+  await p18.locator("div[data-nav] button").nth(2).click(); await p18.waitForTimeout(400);
+  await p18.locator('#root input[placeholder*="Αναζήτηση εργαλείου"]').fill("Σπιρομέτρηση"); await p18.waitForTimeout(300);
+  await p18.locator('#root div[data-row] > button:first-child', { hasText: /Σπιρομέτρηση/ }).first().click(); await p18.waitForTimeout(300);
+  const inp = p18.locator('xpath=//*[normalize-space(text())="FEV₁ % pred"]/ancestor::*[.//input][1]//input').first();
+  let ok = false, why = "no FEV1 field";
+  if (await inp.count()) { await inp.fill("90"); why = ""; }
+  if (!why) { await p18.waitForTimeout(300); const m = await p18.evaluate(() => { const x = document.querySelector("[data-spiro-next]"); return { att: x ? x.getAttribute("data-spiro-next") : "", low: /Χαμηλός κίνδυνος — δεν χρειάζεται/.test(document.body.innerText) }; }); ok = m.att === "need-both" && !m.low; why = JSON.stringify(m); }
+  console.log(`v583 spirometry FEV1 only: ${ok ? "OK" : "SKIPPED/FAIL " + why}`);
+  if (!ok) failures.push(`spirometry FEV1 only: ${why}`);
+  await c18.close();
+}
+
+// v585 new tool: cardiovascular disease and pregnancy (ESC 2025) opens from search and fits 360 px
+{
+  const c19 = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2 });
+  await withReact(c19);
+  await c19.addInitScript(() => { try { const J = (v) => JSON.stringify({ v, exp: null }); localStorage.setItem("aa_disclaimer_ok", J(2)); localStorage.setItem("aa_seen_ver", J(99999)); localStorage.setItem("aa_theme", J("light")); localStorage.setItem("aa_home_seen", J(true)); } catch (e) {} });
+  const p19 = await c19.newPage(); p19.on("pageerror", (e) => errors.push(e.message));
+  await p19.goto(`http://localhost:${PORT}/Morfeas/`); await p19.waitForTimeout(1200);
+  await p19.locator("div[data-nav] button").nth(2).click(); await p19.waitForTimeout(400);
+  await p19.locator('#root input[placeholder*="Αναζήτηση εργαλείου"]').fill("κύηση"); await p19.waitForTimeout(300);
+  await p19.locator('#root div[data-row] > button:first-child', { hasText: /Καρδιοπάθεια και κύηση/ }).first().click(); await p19.waitForTimeout(300);
+  const m = await p19.evaluate(() => { const c = document.querySelector("[data-cardpreg]"); const r = c ? c.getBoundingClientRect() : null; return { card: !!c, txt: c ? c.innerText : "", right: r ? r.right : 0, wide: document.documentElement.scrollWidth > 360 }; });
+  const ok = m.card && m.txt.includes("12 mU/min") && m.txt.includes("25 U/kg") && m.right <= 360 && !m.wide;
+  console.log(`v585 cardiac disease and pregnancy: ${ok ? "OK" : "FAIL"}`);
+  if (!ok) failures.push(`cardpreg: ${JSON.stringify({ card: m.card, right: m.right, wide: m.wide })}`);
+  await c19.close();
+}
+
+// v586 Ε25-22: Fluids & Blood with a 3.5 kg neonate aged 0 → NG29 table, no 4-2-1; fits 360 px
+{
+  const c20 = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2 });
+  await withReact(c20);
+  await c20.addInitScript(() => { try { const J = (v) => JSON.stringify({ v, exp: null }); localStorage.setItem("aa_disclaimer_ok", J(2)); localStorage.setItem("aa_seen_ver", J(99999)); localStorage.setItem("aa_theme", J("light")); localStorage.setItem("aa_home_seen", J(true)); localStorage.setItem("aa_patient", J({ w: "3.5", a: "0", h: "", s: "M" })); } catch (e) {} });
+  const p20 = await c20.newPage(); p20.on("pageerror", (e) => errors.push(e.message));
+  await p20.goto(`http://localhost:${PORT}/Morfeas/`); await p20.waitForTimeout(1200);
+  await p20.locator("div[data-nav] button").nth(2).click(); await p20.waitForTimeout(400);
+  await p20.locator('#root input[placeholder*="Αναζήτηση εργαλείου"]').fill("Υγρά"); await p20.waitForTimeout(300);
+  await p20.locator('#root div[data-row] > button:first-child', { hasText: /Υγρά & Αίμα/ }).first().click(); await p20.waitForTimeout(300);
+  const m = await p20.evaluate(() => { const c = document.querySelector("[data-neo-fluids]"); return { neo: c ? c.getAttribute("data-neo-fluids") : "", txt: document.body.innerText, wide: document.documentElement.scrollWidth > 360 }; });
+  const ok = m.neo === "term" && m.txt.includes("120–150") && !m.txt.includes("Συντήρηση 4-2-1") && !m.wide;
+  console.log(`v586 neonate fluids: ${ok ? "OK" : "FAIL"}`);
+  if (!ok) failures.push(`neonate fluids: ${JSON.stringify({ neo: m.neo, wide: m.wide })}`);
+  await c20.close();
+}
+
+// v588 new tool: mechanical thrombectomy — anaesthesia, opens from search and fits 360 px
+{
+  const c21 = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2 });
+  await withReact(c21);
+  await c21.addInitScript(() => { try { const J = (v) => JSON.stringify({ v, exp: null }); localStorage.setItem("aa_disclaimer_ok", J(2)); localStorage.setItem("aa_seen_ver", J(99999)); localStorage.setItem("aa_theme", J("light")); localStorage.setItem("aa_home_seen", J(true)); } catch (e) {} });
+  const p21 = await c21.newPage(); p21.on("pageerror", (e) => errors.push(e.message));
+  await p21.goto(`http://localhost:${PORT}/Morfeas/`); await p21.waitForTimeout(1200);
+  await p21.locator("div[data-nav] button").nth(2).click(); await p21.waitForTimeout(400);
+  await p21.locator('#root input[placeholder*="Αναζήτηση εργαλείου"]').fill("θρομβεκτομή"); await p21.waitForTimeout(300);
+  await p21.locator('#root div[data-row] > button:first-child', { hasText: /Μηχανική θρομβεκτομή/ }).first().click(); await p21.waitForTimeout(300);
+  const m = await p21.evaluate(() => { const c = document.querySelector("[data-evt]"); const r = c ? c.getBoundingClientRect() : null; return { card: !!c, txt: c ? c.innerText : "", right: r ? r.right : 0, wide: document.documentElement.scrollWidth > 360 }; });
+  const ok = m.card && m.txt.includes("140–180") && m.right <= 360 && !m.wide;
+  console.log(`v588 thrombectomy anaesthesia: ${ok ? "OK" : "FAIL"}`);
+  if (!ok) failures.push(`evt: ${JSON.stringify({ card: m.card, right: m.right, wide: m.wide })}`);
+  await c21.close();
+}
+
 await browser.close();
 server.close();
 if (errors.length) failures.push("page errors: " + errors.slice(0, 3).join(" | "));

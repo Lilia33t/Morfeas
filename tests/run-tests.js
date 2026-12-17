@@ -448,22 +448,6 @@ check("CKD stage boundary 59.9 -> G3a", run("ckdStage(59.9)"), "G3a");
 check("creatinine 88.4 umol/L = 1.0 mg/dL", Math.round(run("scrToMgdl(88.4, 'umol')") * 100) / 100, 1);
 check("CG returns null without age", run("crclCG(0, 70, 1.0, 'M')"), null);
 
-// --- Mechanical thrombectomy protocol -------------------------------------------
-// Departmental protocol (Attikon, clinical editing E. Ktorou). The BP targets
-// are the numbers most likely to be misread, so lock them.
-{
-  const all = run("JSON.stringify(THROMBECTOMY)");
-  check("thrombectomy: three tabs", run("THROMBECTOMY.length"), 3);
-  check("thrombectomy: intra-op SBP 140-180", /140\u2013180/.test(all), true);
-  check("thrombectomy: MAP >= 70", /\u2265 70/.test(all), true);
-  check("thrombectomy: post-reperfusion SBP 130-160", /130\u2013160/.test(all), true);
-  check("thrombectomy: every item has EL and EN",
-    run("THROMBECTOMY.every(function(t){return t.secs.every(function(s){return s.items.every(function(i){return i.el && i.en;});});})"), true);
-  const refStart2 = src.indexOf("function ReferencesCard");
-  const refBody2 = src.slice(refStart2, src.indexOf("\nfunction ", refStart2 + 10));
-  check("thrombectomy protocol credited in the bibliography", /Ktorou/.test(refBody2), true);
-}
-
 // --- Fick cardiac output -------------------------------------------------------
 check("BSA Mosteller 170 cm 70 kg", Math.round(run("bsaMosteller(170, 70)") * 100) / 100, 1.82);
 check("CaO2 Hb 15 SaO2 98 PaO2 95", Math.round(run("o2Content(15, 98, 95)") * 10) / 10, 20);
@@ -794,8 +778,8 @@ check("v351: RCRI biomarker text per AHA/ACC 2024, STOP-Bang SASM 2016, ARISCAT 
 check("v352: MAC40 Nickalls & Mapleson + SmPC tables; ventilation limits per sources",
   String(/mac40: 1.8, key: "sevo"/.test(src) && /mac40: 6.6, key: "des"/.test(src) && /mac40: 1.17, key: "iso"/.test(src) && /40 y 2.1%/.test(src) && !/MAC-intubation/.test(src) && /ageN \/ 4 \+ 4/.test(src) && /pplatN > 30/.test(src) && !/normal 50.u2013100/.test(src) && /normal 20.u201335%/.test(src)), "true");
 
-check("v353: fluids — no hourly ½/¼ plan or third-space rates; Mladinov 2025 reference",
-  String(!/Hourly plan/.test(src) && !/Surgical losses \\(third space\\)/.test(src) && /Clin Geriatr Med 2025;41:83/.test(src) && /suggests 1.5:1/.test(src)), "true");
+check("v353 (1.5:1 removed in v586, Ε25-26): fluids — no hourly ½/¼ plan or third-space rates; Mladinov 2025 reference",
+  String(!/Hourly plan/.test(src) && !/Surgical losses \\(third space\\)/.test(src) && /Clin Geriatr Med 2025;41:83/.test(src) && /not the old 3:1/.test(src)), "true");
 
 check("v354: pedsCalc minSBP by age band, infant ETT per Merck, Miller blades",
   run("(function(){return [pedsCalc(0.02,3.5).minSBP,pedsCalc(0.5,7).minSBP,pedsCalc(5,18).minSBP,pedsCalc(14,50).minSBP,pedsCalc(0.02,3.5).ettUncuffed,pedsCalc(0.5,7).ettUncuffed,String(pedsCalc(0.5,7).ettCuffed),pedsCalc(5,18).blade,pedsCalc(12,40).blade].join(',');})()"), "60,70,80,90,3,3.5,3,Miller 2,Miller 3");
@@ -818,9 +802,9 @@ check("v357: Fick ScvO2 direction, transplant neostigmine, FLACC bands",
 check("v359: anticoagulant restart wording per ESAIC/ESRA 2022",
   String(!/NSAIDs or tricyclics/.test(src) && !/Not covered by the 2022 ESAIC/.test(src) && /~24 h postop, according to guidelines on therapeutic anticoagulation/.test(src) && !/48.u201372 h after a high-bleeding-risk/.test(src) && /usually ~6 h postoperatively\) \\u00B7 only after catheter removal/.test(src)), "true");
 
-check("v360: neuraxial/regional per SmPC and NYSORA",
+check("v360 (since v578 Ε24-20 the adductor canal ED95 is credited to Jæger 2015): neuraxial/regional per SmPC and NYSORA",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8");
-    return String(/Urological \(e.g. TURP\)", v: "7.5.u201315 mg"/.test(T) && !/phrenic 100%/.test(T) && !/15.u201322.5 mg/.test(T) && !/100.u2013150 .u00B5g/.test(T) && /en: "Interscalene", v: "7.u201315 mL"/.test(T) && /6.u201314 mL\/h/.test(T) && !/J.u00E6ger/.test(T)); })(), "true");
+    return String(/Urological \(e.g. TURP\)", v: "7.5.u201315 mg"/.test(T) && !/phrenic 100%/.test(T) && !/15.u201322.5 mg/.test(T) && !/100.u2013150 .u00B5g/.test(T) && /en: "Interscalene", v: "7.u201315 mL"/.test(T) && /6.u201314 mL\/h/.test(T) && /J.u00E6ger 2015, Br J Anaesth 115:920.u20136/.test(T)); })(), "true");
 
 check("v361: postop analgesia aligned with drug cards",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8");
@@ -853,9 +837,9 @@ check("v368: interscalene phrenic paresis restored with Urmey 1991",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
     return String(/hemidiaphragmatic paresis 100% with 34.u201352 mL .Urmey 1991/.test(T) && /00000539-199104000-00014/.test(T)); })(), "true");
 
-check("v369: nalbuphine 160 mg/24h restored per US label",
+check("v369 (since v576 Ε24-9: SmPC): nalbuphine 160 mg/24h restored",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
-    return String(/max 160 mg\/24h .US label, Pfizer/.test(T)); })(), "true");
+    return String(/max 20 mg\/dose .u00B7 160 mg\/24 h \(SmPC\)/.test(T)); })(), "true");
 
 check("v370: thrombolytics row per ASRA 2025",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
@@ -985,9 +969,9 @@ check("v401: airway, NIV, PCA and pump icons",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
     return String((function(){ const s=require('fs').readFileSync(require('path').join(__dirname,'..','src','root.js'),'utf8'); return /niv:"nivmask"/.test(s) && /postop:"pca"/.test(s) && /vaso:"pump"/.test(s) && /  airway: \[\["path",\{d:"M14\.5 3\.5c/.test(s); })()); })(), "true");
 
-check("v402: ASA, antibiotic, vascular and thrombectomy icons",
+check("v402: ASA, antibiotic and vascular icons (thrombectomy removed in v587)",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
-    return String((function(){ const s=require('fs').readFileSync(require('path').join(__dirname,'..','src','root.js'),'utf8'); return /asaps:"patient"/.test(s) && /abx:"abxvial"/.test(s) && /vascular:"aorta"/.test(s) && /thrombectomy:"stroke"/.test(s); })()); })(), "true");
+    return String((function(){ const s=require('fs').readFileSync(require('path').join(__dirname,'..','src','root.js'),'utf8'); return /asaps:"patient"/.test(s) && /abx:"abxvial"/.test(s) && /vascular:"aorta"/.test(s); })()); })(), "true");
 
 check("v403: no repeated icons for GCS/ROTEM/vent/recruit/cardnc",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
@@ -1001,9 +985,9 @@ check("v405: crisis mode and educational wording",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
     return String((function(){ const fs=require('fs'),p=require('path'); const R=fs.readFileSync(p.join(__dirname,'..','src','root.js'),'utf8'); return /function CrisisMode/.test(P) && /setCrisis\(c\.id\)/.test(P) && /wakeLock/.test(P) && /Educational aid/.test(R) && /educational and informational aid/.test(R) && !/decision-support/i.test(R) && /Morfeas is an educational and informational aid/.test(T); })()); })(), "true");
 
-check("v406: terms version, privacy, review date, attributed wording",
+check("v406 (REPORT_EMAIL replaced by CONTACT_FORM_URL in v584): terms version, privacy, review date, attributed wording",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
-    return String((function(){ const R=require('fs').readFileSync(require('path').join(__dirname,'..','src','root.js'),'utf8'); return /const TERMS_VERSION = 2;/.test(R) && /=== TERMS_VERSION/.test(R) && /const CONTENT_CHECKED = /.test(T) && /const REPORT_EMAIL = /.test(T) && /Privacy: the app does not collect/.test(T) && /Per the algorithm/.test(T) && !/ · suggested/.test(T); })()); })(), "true");
+    return String((function(){ const R=require('fs').readFileSync(require('path').join(__dirname,'..','src','root.js'),'utf8'); return /const TERMS_VERSION = 2;/.test(R) && /=== TERMS_VERSION/.test(R) && /const CONTENT_CHECKED = /.test(T) && /const CONTACT_FORM_URL = /.test(T) && /Privacy: the app does not collect/.test(T) && /Per the algorithm/.test(T) && !/ · suggested/.test(T); })()); })(), "true");
 
 check("v407: lidocaine IBW, small-dose rounding, per-24h units, fluids/renal/PBW guards, Greek drug search",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
@@ -1021,9 +1005,9 @@ check("v410: SRI on both React scripts, no opaque caching",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
     return String((function(){ const fs=require('fs'),p=require('path'); const H=fs.readFileSync(p.join(__dirname,'..','index.html'),'utf8'); const W=fs.readFileSync(p.join(__dirname,'..','sw.js'),'utf8'); return (H.match(/integrity="sha512-[A-Za-z0-9+\/=]{88}" crossorigin="anonymous" referrerpolicy="no-referrer"/g)||[]).length===2 && H.includes('sha512-QVs8Lo43F9lSuBykadDb0oSXDL/BbZ588urWVCRwSIoewQv/Ewg1f84mK3U790bZ0FfhFa1YSQUmIhG+pIRKeg==') && H.includes('sha512-6a1107rTlA4gYpgHAqbwLAtxmWipBdJFcq8y5S/aTge3Bp+VAklABm2LO+Kg51vOWR9JMZq1Ovjl5tpluNpTeQ==') && /res\.ok && res\.type !== "opaque"/.test(W); })()); })(), "true");
 
-check("v411: LA sources and limits, sugammadex/neostigmine/midazolam updates",
+check("v411 (LACalc props since v575: + height, sex): LA sources and limits, sugammadex/neostigmine/midazolam updates",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
-    return String((function(){ const r = run('[LA_LIST.every(l=>l.noteEl&&l.noteEn), LA_LIST.find(l=>l.id==="mepi").absByConc[2], LA_LIST.find(l=>l.id==="mepi").absByConc[1], LA_LIST.find(l=>l.id==="chloro").concs.join(), DRUGS.find(d=>d.id==="midazolam").doses.filter(x=>/IM (premedication|conscious sedation)/.test(x.en)).map(x=>x.lo+"-"+x.hi+":"+x.max).join(), /birth/.test(DRUGS.find(d=>d.id==="sugammadex").doses.map(x=>x.en).join()), /TOFr >0.2/.test(DRUGS.find(d=>d.id==="neostigmine").notesEn)].join("|")'); return r === 'true|400|300|2|0.08-0.2:null,0.05-0.15:null|true|true' && /ageGiven\(age\) && ageN < 12/.test(T) && /LACalc, \{ lang, weight, age \}/.test(require('fs').readFileSync(require('path').join(__dirname,'..','src','root.js'),'utf8')); })()); })(), "true");
+    return String((function(){ const r = run('[LA_LIST.every(l=>l.noteEl&&l.noteEn), LA_LIST.find(l=>l.id==="mepi").absByConc[2], LA_LIST.find(l=>l.id==="mepi").absByConc[1], LA_LIST.find(l=>l.id==="chloro").concs.join(), DRUGS.find(d=>d.id==="midazolam").doses.filter(x=>/IM (premedication|conscious sedation)/.test(x.en)).map(x=>x.lo+"-"+x.hi+":"+x.max).join(), /birth/.test(DRUGS.find(d=>d.id==="sugammadex").doses.map(x=>x.en).join()), /TOFr >0.2/.test(DRUGS.find(d=>d.id==="neostigmine").notesEn)].join("|")'); return r === 'true|400|300|2|0.08-0.2:null,0.05-0.15:null|true|true' && /ageGiven\(age\) && ageN < 12/.test(T) && /LACalc, \{ lang, weight, age, height, sex \}/.test(require('fs').readFileSync(require('path').join(__dirname,'..','src','root.js'),'utf8')); })()); })(), "true");
 
 check("v412: direction-specific opioid factors and daily maxima, UKKA 2026, Intralipid QRH 2023, sedation population",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
@@ -1076,9 +1060,9 @@ check("v424: no unsourced 48-72 h restart in the anticoagulant table",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
     return String(!/48.u201372 h/.test(P.slice(P.indexOf('const ANTICOAG'), P.indexOf('];', P.indexOf('const ANTICOAG'))))); })(), "true");
 
-check("v425: ASRA 2025 dabigatran intervals and reversal position",
+check("v425 (grade «IA» removed in v579 Ε24-22): ASRA 2025 dabigatran intervals and reversal position",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
-    return String(/120 h \(CrCl 30.u201349\)/.test(P) && /ASRA 2025, IA/.test(P) && !/ADVISES AGAINST THIS/.test(P)); })(), "true");
+    return String(/120 h \(CrCl 30.u201349\)/.test(P) && !/ASRA 2025, IA/.test(P) && !/ADVISES AGAINST THIS/.test(P)); })(), "true");
 
 check("v426→v436: ERC NLS/PLS content shown again after the Part 12 check",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
@@ -1152,9 +1136,9 @@ check("v443: torsades magnesium 2 g over 10 min",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
     return String(run('CHECKLISTS.find(c=>c.id==="svt_unstable").stepsEn.join()').indexOf('2 g (8 mmol) IV over 10 min') > 0); })(), "true");
 
-check("v444: Part 14: thrombectomy 6\u201324 h, ketamine wording, no FLUID_LOSS",
+check("v444: Part 14 (thrombectomy removed in v587): ketamine wording, no FLUID_LOSS",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
-    return String(/6\\u201324 h window/.test(T) && !/infusion usually 0.1/.test(T) && !/FLUID_LOSS/.test(T) && /LMA Supreme size 4: 45 mL/.test(T)); })(), "true");
+    return String(!/infusion usually 0.1/.test(T) && !/FLUID_LOSS/.test(T) && /LMA Supreme size 4: 45 mL/.test(T)); })(), "true");
 
 check("v445: LV shock availability note",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
@@ -1172,9 +1156,9 @@ check("v448: cuffed ETT 3/5/7/15 y = 4.0/4.5/5.0/7.0; no paediatric calcium row 
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
     return String(run('[3,5,7,15].map(a=>Math.floor(pedsCalc(a,0).ettCuffed*2)/2).join() + "|" + DRUGS.some(d=>d.doses.some(x=>/^Children/.test(x.en) && /calcium|gluconate|CaCl/i.test(x.en) && /arrest/.test(x.en) && !/NOT in arrest|NO calcium/.test(x.en))) + "|" + /SHIFT \u2014 ADULTS/.test(CHECKLISTS.find(c=>c.id==="hyperkalaemia").stepsEn.join())') === '4,4.5,5,7|false|true'); })(), "true");
 
-check("v449: ESO notes on thrombectomy; myasthenia source year; Leventhal wording",
+check("v449 (thrombectomy removed in v587): myasthenia source year; Leventhal wording",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
-    return String(/do not intensively lower SBP below 140 mmHg/.test(T) && !/Orphananesthesia 2019/.test(T) && /coexisting pulmonary disease/.test(T) && /Khan 2024/.test(T)); })(), "true");
+    return String(!/Orphananesthesia 2019/.test(T) && /coexisting pulmonary disease/.test(T) && /Khan 2024/.test(T)); })(), "true");
 
 check("v450: vascular card: no unsourced MAP/shunt claim, no device-specific NIRS thresholds, ESVS 2026 CSF",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
@@ -1188,9 +1172,9 @@ check("v452: paediatric vitals complete (no blanks), ERC PLS 2025 Table 2",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
     return String(run('PEDS_VITALS.every(v=>v.hr!=="\u2014" && v.rr!=="\u2014" && v.sbp!=="\u2014") && PEDS_VITALS[0].hr==="110\u2013180" && PEDS_VITALS[5].sbp==="90/120"') === true); })(), "true");
 
-check("v453: ERC ALS manual details in new checklists; thrombectomy footnote",
+check("v453: ERC ALS manual details in new checklists (thrombectomy removed in v587)",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
-    return String(run('(function(){ const g=id=>CHECKLISTS.find(c=>c.id===id).stepsEn.join(); return g("cardiac_surgery_arrest").includes("amiodarone 300 mg") && g("asthma_arrest").includes("8\u201310 breaths") && g("hypokalaemia").includes("4 mL (8 mmol)") && g("maternal_arrest").includes("0.5\u20131 mm smaller"); })()') === true && /Footnote \\u2014 European guidelines/.test(T)); })(), "true");
+    return String(run('(function(){ const g=id=>CHECKLISTS.find(c=>c.id===id).stepsEn.join(); return g("cardiac_surgery_arrest").includes("amiodarone 300 mg") && g("asthma_arrest").includes("8\u201310 breaths") && g("hypokalaemia").includes("4 mL (8 mmol)") && g("maternal_arrest").includes("0.5\u20131 mm smaller"); })()') === true); })(), "true");
 
 check("v454: Greek uses \u03b1\u03c0\u03b9\u03bd\u03af\u03b4\u03c9\u03c3\u03b7, not \u03b5\u03ba\u03ba\u03ad\u03bd\u03c9\u03c3\u03b7, for shocks",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
@@ -1348,9 +1332,9 @@ check("v492: Part 33 corrections: aspirin, MAP, iCa, obstetric GA, thoracic, neu
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
     return String(T.includes("primary prevention (not carotid surgery)") && !T.includes("stopping it is a common error") && !T.includes("for ~15 min (AHA/ACC 2024)") && T.includes("ESA 2017: >0.9") && !T.includes("3 min / 8 VC") && !T.includes("peak < 35") && !T.includes("CPAP 5 cmH") && T.includes("BTF 3rd ed.") && !T.includes("v: \"> 100 mmHg\"") && run("(function(){var g=/[\u0370-\u03FF]/;var L=SCORES.concat(typeof MULTI_SCORES!=='undefined'?MULTI_SCORES:[]);return L.every(function(s){return !g.test(s.nameEn||s.name)&&!g.test(s.srcEn||s.src||'');});})()")); })(), "true");
 
-check("v493: Part 34 corrections: ABW floor, nalbuphine/magnesium, Kataria range, TCI English, minor sources",
+check("v493 (ASRA reference since v579 Ε24-22: Kopp 2025 doi): Part 34 corrections: ABW floor, nalbuphine/magnesium, Kataria range, TCI English, minor sources",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
-    return String(T.includes("w <= ibwKg ? w : ibwKg + 0.4 * (w - ibwKg)") && T.includes("Math.min(0.1 * w, 20)") && T.includes("Math.min(30 * w, 4e3)") && T.includes("residual function is still worth protecting") && !T.includes("pointless residual") && T.includes("CD005059, 2016") && T.includes("via BoardsAcademy") && P.includes("m.nameEn || m.name") && run("TCI_MODELS.filter(function(m){return m.id==='kataria';})[0].rangeEn.indexOf('3–11')>=0 && TCI_MODELS.every(function(m){return !/[\u0370-\u03FF]/.test(m.nameEn||m.name) && !/[\u0370-\u03FF]/.test(m.targetTypeEn||m.targetType);})")); })(), "true");
+    return String(T.includes("w <= ibwKg ? w : ibwKg + 0.4 * (w - ibwKg)") && T.includes("Math.min(0.1 * w, 20)") && T.includes("Math.min(30 * w, 4e3)") && T.includes("residual function is still worth protecting") && !T.includes("pointless residual") && T.includes("CD005059, 2016") && T.includes("doi:10.1136/rapm-2024-105766). After a bloody") && P.includes("m.nameEn || m.name") && run("TCI_MODELS.filter(function(m){return m.id==='kataria';})[0].rangeEn.indexOf('3–11')>=0 && TCI_MODELS.every(function(m){return !/[\u0370-\u03FF]/.test(m.nameEn||m.name) && !/[\u0370-\u03FF]/.test(m.targetTypeEn||m.targetType);})")); })(), "true");
 
 check("v494: Part 35 corrections: low-flow example per agent, metronidazole redosing, FPM \u226550%, source lines",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); const P = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "primitives.js"), "utf8");
@@ -2033,14 +2017,14 @@ check("v513 V12b-1 (b) 3.5 kg, age 0: the first row of adrenaline, amiodarone an
       rows.filter((r) => doseAgeGroup(r) === "adult").forEach((r) => { if (c.wFor(r) !== 0) bad.push(id + " adult calc"); });
       const pk = primaryPick(d, c); if (pk.index >= 0 && doseAgeGroup(rows[pk.index]) === "adult") bad.push(id + " main"); });
     return bad.join("; ") || "ok"; })()`), "ok");
-check("v513 V12b-1 (c) no tool reads an age of 0 as no age: local anaesthetics, growth, paediatrics, fluids, gases, MAC, renal, TCI",
+check("v513 V12b-1 (c) (since v575 also possible child) no tool reads an age of 0 as no age: local anaesthetics, growth, paediatrics, fluids, gases, MAC, renal, TCI",
   (function () {
     const fs = require("fs"), p = require("path"), rd = (f) => fs.readFileSync(p.join(__dirname, "..", "src", f), "utf8");
     const T = rd("tabs.js"), P = rd("primitives.js"), F = rd("formulas.js"), bad = [];
-    if (!T.includes("if (ageGiven(age) && ageN < 12) return")) bad.push("LA");
+    if (!T.includes("if ((ageGiven(age) && ageN < 12) || maybeKid) return")) bad.push("LA");
     [/ageN > 0/, /aNum > 0/, /a0 \? String/, /if \(!a && !wIn\)/, /autoCat = !a \?/, /factor = a > 0/, /if \(!a\) missing/, /kidNote = a &&/, /!c\.a \|\|/].forEach((re) => { if (re.test(T + P + F)) bad.push(String(re)); });
     if (!P.includes('r === "a" ? !c.hasA')) bad.push("TCI requires");
-    const remi = run(`TCI_MODELS.filter((m) => /!c\\.hasA/.test(String(m.valid))).map((m) => m.valid({ a: 0, hasA: true, w: 3.5, h: 50, s: "M" }) + "/" + m.valid({ a: 0, hasA: false, w: 70, h: 175, s: "M" })).join()`);
+    const remi = run(`(() => { const m = TCI_MODELS.find((x) => x.id === "gepts"); return tciValid(m, { a: 0, hasA: true, pk: false, w: 3.5, h: 50, s: "M" }) + "/" + tciValid(m, { a: 0, hasA: false, pk: false, w: 70, h: 175, s: "M" }); })()`); // v582 Ε25-17: age rule moved to tciValid
     if (remi !== "false/true") bad.push("TCI age 0 " + remi);
     return bad.join("; ") || "ok";
   })(), "ok");
@@ -2224,10 +2208,10 @@ check("v518 E1-5 Paediatrics -> Analgesia: under a row's own age limit no number
     if (/a > 0 && a < (5|12|14)/.test(T)) bad.push("age 0 still read as no age");
     return bad.join("; ") || "ok";
   })(), "ok");
-check("v518 E1-6 vasopressors: with a child in the bar, a note 'adult dilutions'; none for an adult; dilutions unchanged",
+check("v518 E1-6 vasopressors (button label with 'base' since v581 Ε25-10): with a child in the bar, a note 'adult dilutions'; none for an adult; dilutions unchanged",
   (function () {
     const k = uiText('React.createElement(VasopressorCalc, { lang: "en", weight: "3.5", age: "0" })'), a = uiText('React.createElement(VasopressorCalc, { lang: "en", weight: "70", age: "45" })');
-    return [/Adult dilutions/.test(k), /Adult dilutions/.test(a), /4 mg\/50 mL/.test(k)].join();
+    return [/Adult dilutions/.test(k), /Adult dilutions/.test(a), /4 mg base\/50 mL \(80 µg\/mL\)/.test(k)].join();
   })(), "true,false,true");
 check("v518 E1-7 English maximum doses carry their unit (mg/kg/day); no 'max N/kg/d' left",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8"); return [/max [0-9.]+\/kg\/d\b/.test(T), T.includes("max 30 mg/kg/day"), T.includes("max 100 mg/dose, 400 mg/day")].join(); })(), "false,true,true");
@@ -2730,20 +2714,6 @@ check("v557 V56-1, V56-2 neuro (el + en): Pasternak & Lanier 2010 with 'haemodyn
       has("Pasternak JJ, Lanier WL. Is nitrous oxide use appropriate"), has("έλεγχος ΑΠ, όχι νευρολογική έκβαση)") && has("BP control, not neurological outcome)"),
       has("Balakrishnan, Anesth Analg 2000)") && has("Mikhail, Global Spine J 2020)"),
       ["doi:10.1097/00000539-200007000-00030", "doi:10.1177/2192568219868475"].every((x) => T.split(x).length === 2)].join(); })(), "true,true,true,true,true");
-check("v558 Ε15 thrombectomy (el + en): protocol rows unchanged (labetalol 20–40 mg/h, GA preferred); note adds ESO-ESMINT expert opinion 11/11 and AHA/ASA 2–8 mg/min; NIHSS (Brott 1989); Turc 2019 + Sandset 2026 in Sources once",
-  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
-    const has = (x) => T.includes(x);
-    return [has('"Λαβηταλόλη 10–20 mg IV σε 1–2 min · έγχυση 20–40 mg/h"') && has("Προτιμάται γενική αναισθησία · διατήρηση με TCI"),
-      has("γνώμη ειδικών (11/11): προτίμηση τοπικής αναισθησίας ή καταστολής") && has("expert opinion (11/11): local anaesthesia or conscious sedation favoured"),
-      has("λαβηταλόλη 10 mg IV, μετά συνεχής έγχυση 2–8 mg/min") && has("labetalol 10 mg IV, then continuous infusion 2–8 mg/min"),
-      has('"NIHSS — βαρύτητα (Brott 1989)", en: "NIHSS — severity (Brott 1989)"'),
-      ["doi:10.1177/2396987319832140", "doi:10.1093/esj/aakag004"].every((x) => T.split(x).length === 2)].join(); })(), "true,true,true,true,true");
-check("v559 thrombectomy notes (el + en): mTICI 2c 90–99% (eTICI, not in protocol) and pc-ASPECTS −2 midbrain/pons, −1 thalamus/cerebellum/PCA (Puetz 2008); protocol mTICI rows unchanged; references once",
-  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
-    const has = (x) => T.includes(x);
-    return [has('{ el: "2a · μερική < 50%"') || has("2a · μερική"), has("2c · σχεδόν πλήρης (90–99%)") && has("2c · near-complete (90–99%)"),
-      has("pc-ASPECTS, Puetz 2008): 10 βαθμοί· −2") && has("pc-ASPECTS, Puetz 2008): 10 points; −2"),
-      ["PMID 18617663", "doi:10.1136/neurintsurg-2018-014127"].every((x) => T.split(x).length === 2)].join(); })(), "true,true,true,true");
 check("v560 Ε16 giendo (el + en): BSG rec 39/40 liver disease, ESGE list + chronic opioids + long procedure, no '40–120 µg', van Lemmen (Dahan last), epistaxis up to 4%, 'ESA withdrew', Azimaraghi BJA 2023;130(6):763–772",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
     const has = (x) => T.includes(x);
@@ -2878,7 +2848,7 @@ check("v569 V68 (el + en): indications per CPOC 2023 in the tool and in 'Insulin
       run("VRIII_SCALE.hypoMmol") === 4 && /r\.hypo && r\.mmol < V\.hypoMmol/.test(T) && has("Υπογλυκαιμία (<72 mg/dL) → CPOC Practical Resource 3"),
       has("Με μακράς δράσης ινσουλίνη η VRIII μπορεί να κλείσει· οι μετρήσεις CBG συνεχίζονται (CPOC 2023)") && has("With long-acting insulin on board the VRIII may be switched off"),
       !has("Ο ορός γλυκόζης δεν σταματά ποτέ") && has("δεν διακόπτεται ποτέ κατά λάθος, ιδίως στις μεταφορές") && has("never stopped inadvertently, especially during transfers"),
-      n("KCl 0.15% ή 0.3%") + n("KCl 0.15% or 0.3%"), has("ή σε αδιαθεσία, ή με CBG >234 mg/dL όταν καθυστερεί η έναρξη ή η διακοπή της VRIII (CPOC 2023)")].join(); })(), "true,4,2,2,true,true,true,2,true");
+      (n("KCl 0.15% ή 0.3%") + n("KCl 0.15% or 0.3%")) / 2, has("ή σε αδιαθεσία, ή με CBG >234 mg/dL όταν καθυστερεί η έναρξη ή η διακοπή της VRIII (CPOC 2023)")].join(); })(), "true,4,2,2,true,true,true,2,true");
 check("v570 Ε23 bariatric (el + en): age passed; child/possible child → adult-guideline note and no adult BMI class; Class III ≥40 + OS-MRS; enoxaparin 4 bands + ESA 2018, no anti-Xa; SOBA 2025 airway ≥30°; PCA → level 2; ABW flag; '—' without weight; 'until proven otherwise' in Greek",
   (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\x([0-9A-Fa-f]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
     const Rt = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "root.js"), "utf8");
@@ -2908,6 +2878,277 @@ check("v572 sources of v568–v570 in the classic format (no URLs, no clinical n
     const gone = ["(PMC12351209)", "(PubMed 15915022)", "ESA VTE guidelines 2018 —", "— VRIII tool", "preparation, priming, valves, 24 h"];
     const i = Rt.indexOf('{ id: "vaso"'), j = Rt.indexOf('{ id: "vriii"'), k = Rt.indexOf('{ id: "sedcalc"');
     return [want.every((w) => T.includes(w)), gone.every((g) => !T.includes(g)), i < j && j < k && Rt.slice(j, Rt.indexOf("\n", j)).includes('group: "calc"'), run("NEWS.find((c) => c.v === 571).en").endsWith("Tools › Calculators & Pharmacology.")].join(); })(), "true,true,true,true");
+check("v573 VRIII level 2 (author 02/12/2026): IV bolus 'not part of' CPOC/JBDS; 'Substrate' section — alternative fluid, maintenance rate without a CPOC figure, JBDS 2014 125/≤83/42 mL/h marked 'medical inpatients' and 'sources differ', electrolytes daily; el + en; level 1 unchanged",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const C = T.slice(T.indexOf("function VRIIICard"), T.indexOf("function GastricUSCard")), has = (x) => C.includes(x);
+    const L1 = C.slice(0, C.indexOf("if (more) {"));
+    return [has("Bolus ενδοφλέβιας ινσουλίνης: η CPOC 2023 και η JBDS 2014 δεν το προβλέπουν") && has("IV insulin bolus: not part of CPOC 2023 or JBDS 2014"),
+      has('["Διάλυμα υποκατάστασης γλυκόζης", "Substrate"]') && /"Διάλυμα υποκατάστασης γλυκόζης", "Διακοπή"/.test(C) && !/[Υυ]πόστρωμ|[Υυ]ποστρώματ/.test(C),
+      has("γλυκόζη 4% σε NaCl 0.18% + KCl 0.15% ή 0.3% (CPOC 2023)") && has("glucose 4% in NaCl 0.18% + KCl 0.15% or 0.3% (CPOC 2023)"),
+      has("η CPOC 2023 δεν δίνει αριθμό") && has("CPOC 2023 gives no figure") && has("Για σταθερή παροχή γλυκόζης και για να καλύπτεται η συνιστώμενη ημερήσια ποσότητα νατρίου, συνιστάται ως διάλυμα υποκατάστασης γλυκόζης") && has("should always be run alongside the VRIII, at a rate to meet the patient’s fluid maintenance requirements"),
+      has("JBDS 2014 (παθολογικοί ασθενείς): 125 mL/h με K⁺ 3.5–5.5 mmol/L · ≤83 mL/h") && has("γλυκόζη 10% στα 42 mL/h") && has("JBDS 2014 (medical inpatients): 125 mL/h") && (C.match(/— οι πηγές διαφέρουν"|— sources differ"/g) || []).length === 2,
+      has("Ηλεκτρολύτες καθημερινά") && has("§3.7, σ. 23–24") && has("§3.7, pp. 23–24"),
+      !/125 mL\/h|83 mL\/h|42 mL\/h|bolus|Bolus/.test(L1)].join(); })(), "true,true,true,true,true,true,true");
+check("v574 ROTEM wording (author 06/12/2026): FIBTEM 'με αναστολή των αιμοπεταλίων' / 'platelets inhibited'; HEPTEM 'ηπαρινάση'; the old renderings are gone from the whole app",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const all = ["tabs.js", "data.js", "primitives.js", "root.js", "formulas.js"].map(d).join("\n"), T = d("tabs.js");
+    const CL = all.slice(all.indexOf("const CHANGELOG"));
+    const app = all.replace(CL, "");
+    return [T.includes("συνεισφορά ινωδογόνου (με αναστολή των αιμοπεταλίων)"), T.includes("fibrinogen contribution (platelets inhibited)"), T.includes("INTEM + ηπαρινάση → σύγκριση για ηπαρίνη"),
+      !/αιμοπετάλια αποκλεισμένα|επαρινάσ|platelets blocked/.test(app)].join(); })(), "true,true,true,true");
+check("v575 Ε24-1 local anaesthetic limits in obesity: 95 kg / 150 cm woman → lean weight ~46 kg → bupivacaine 92 mg, ropivacaine 138 mg, lidocaine 138 mg (auditor's figures); 70 kg / 175 cm man → actual weight; 125 kg no height → ask for height, actual weight; SmPC ceiling never exceeded",
+  run(`(() => { const L = (id, c, w, h, s) => laLimit(LA_LIST.find((x) => x.id === id), c, w, h, s);
+    const b = L("bupi", 0.5, "95", "150", "F"), r = L("ropi", 0.75, "95", "150", "F"), l = L("lido", 1, "95", "150", "F");
+    const n = L("bupi", 0.5, "70", "175", "M"), q = L("bupi", 0.5, "125", "", "M"), big = L("lido_epi", 1, "200", "170", "M");
+    return [Math.round(b.wDose), Math.round(b.maxMg), Math.round(r.maxMg), Math.round(l.maxMg), b.lbw, n.lbw, n.maxMg, q.askH, q.lbw, q.maxMg, big.lbw, big.maxMg <= 500].join(); })()`),
+  "46,92,138,138,true,false,140,true,false,150,true,true");
+check("v575 Ε24-2/3/4 (el + en): LACalc gets height/sex; possible child (no age, <40 kg) → no number; lidocaine + adrenaline 'SmPC: 7 mg/kg or 500 mg, whichever is lower'; chloroprocaine under 18 → 'Ampres: adults only', no number; obesity note uses OBESITY_WARN_BMI",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const T = d("tabs.js"), Rt = d("root.js"), C = T.slice(T.indexOf("function LACalc"), T.indexOf("function CSHTCalc"));
+    const le = run('LA_LIST.find((x) => x.id === "lido_epi")');
+    return [/LACalc, \{ lang, weight, age, height, sex \}/.test(Rt), /\(ageGiven\(age\) && ageN < 12\) \|\| maybeKid\) return/.test(C) && C.includes("Πιθανό παιδί — συμπληρώστε ηλικία. ") && C.includes("Possibly a child — enter the age. "),
+      le.noteEl === "SmPC: 7 mg/kg ή 500 mg, όποιο μικρότερο (Xylocaine + αδρεναλίνη, HPRA)" && le.noteEn === "SmPC: 7 mg/kg or 500 mg, whichever is lower (Xylocaine + adrenaline, HPRA)" && !/ASRA/.test(le.noteEl + le.noteEn),
+      /la\.id === "chloro" && ageGiven\(age\) && ageN < 18 \?/.test(C) && C.includes("Ampres: μόνο ενήλικες") && C.includes("Ampres: adults only"),
+      /BMI ≥ " \+ OBESITY_WARN_BMI/.test(C) && C.includes("νευραξονικός: συνήθεις δόσεις (AAGBI 2015)") && C.includes("neuraxial: usual doses (AAGBI 2015)"), run("possibleKid('18', '')")].join(); })(), "true,true,true,true,true,true");
+check("v576 Ε24-5/6/7/8/9 (el + en) postoperative analgesia: paracetamol ≤50 kg 15 mg/kg & 60 mg/kg/24 h (≤3 g); card gets age, child / possible child → red line; morphine 2–3 mg (HAS 2022), stop VAS ≤30 (Aubrun 2004 · SFETD), no SpO2 <95%; PCA lockout 5–10 min (Revue du Praticien); magnesium 'app convention'; nalbuphine 160 mg/24 h (SmPC)",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const T = d("tabs.js"), Rt = d("root.js"), C = T.slice(T.indexOf("function PostopAnalgesiaCard"), T.indexOf("\n}\n", T.indexOf("function PostopAnalgesiaCard")));
+    return [/PostopAnalgesiaCard, \{ lang, weight, age \}/.test(Rt), /const kid = \(ageGiven\(age\) && parseFloat\(age\) < 18\) \|\| maybeKid;\n  const w = kid \? 0 :/.test(C),
+      C.includes("Δόσεις ενηλίκων — για παιδί βλ. Παιδιά → Αναλγησία") && C.includes("Adult doses — for a child see Peds → Analgesia"),
+      C.includes("15 mg/kg (= ${fmt(15 * w)} mg) ανά ≥4 h") && C.includes("max 60 mg/kg/24 h (= ${fmt(Math.min(60 * w, 3e3))} mg, ≤3 g) · SmPC") && C.includes("15 mg/kg (= ${fmt(15 * w)} mg) every ≥4 h"),
+      C.includes("(2 mg <60 kg, 3 mg ≥60 kg — HAS 2022)") && C.includes("Διακοπή: VAS ≤30, υπνηλία ή σοβαρή ανεπιθύμητη ενέργεια (Aubrun 2004 · SFETD).") && C.includes("Stop: VAS ≤30, drowsiness or serious adverse effect (Aubrun 2004 · SFETD).") && !/SpO₂ < 95%/.test(C) && !/"1–3 mg"/.test(C),
+      (C.match(/"5–10 min"\), " \(Revue du Praticien\)/g) || []).length === 2 && !/"5 min"\)/.test(C),
+      C.includes("(max 4 g — σύμβαση εφαρμογής)") && C.includes("(max 4 g — app convention)"),
+      C.includes("max 20 mg/δόση · 160 mg/24 h (SmPC)") && C.includes("max 20 mg/dose · 160 mg/24 h (SmPC)") && !/Pfizer/.test(C)].join(); })(), "true,true,true,true,true,true,true,true");
+check("v576 Ε24-5/6 numbers: 45 kg adult → 675 mg and 2700 mg/24 h; 70 kg → 1 g; 8 kg no age and 10 y / 30 kg → no value in mg anywhere in the card",
+  (function () { const R = (w, a) => JSON.stringify(run(`(() => { const out = []; const walk = (n) => { if (n == null || n === false) return; if (Array.isArray(n)) return n.forEach(walk); if (typeof n === "object" && n.props) { if (typeof n.type === "function" && n.type !== React.Fragment) return walk(n.type(n.props)); Object.keys(n.props).forEach((k) => { if (k !== "children" && typeof n.props[k] === "string") out.push(n.props[k]); }); return walk(n.props.children); } out.push(String(n)); };
+      const ce = React.createElement; React.createElement = (type, props, ...children) => ({ type, props: Object.assign({}, props, { children }) }); try { walk(PostopAnalgesiaCard({ lang: "el", weight: "${w}", age: "${a}" })); } finally { React.createElement = ce; } return out.join(" | "); })()`));
+    const a45 = R("45", "40"), a70 = R("70", "40"), k8 = R("8", ""), k10 = R("30", "10");
+    const noMg = (x, bad) => !/= \d/.test(x) && bad.every((b) => !x.includes(b)) && ["0.1–0.3 mg/kg", "0.15–0.35 mg/kg", "30–50 mg/kg", ">50 kg: 1 g · ≤50 kg: 15 mg/kg"].every((b) => x.includes(b));
+    return [a45.includes("15 mg/kg (= 675 mg)") && a45.includes("(= 2700 mg, ≤3 g)"), a70.includes("1 g ανά ≥4 h") && a70.includes("7–20 mg") && !a70.includes("≤50 kg"), noMg(k8, ["0.8–2.4 mg", "1.2–2.8 mg", "0.24–0.4 g"]) && k8.includes("Πιθανό παιδί"), noMg(k10, ["3–9 mg", "4.5–10.5 mg", "0.9–1.5 g"]) && k10.includes("Δόσεις ενηλίκων") && !k10.includes("Πιθανό παιδί")].join(); })(), "true,true,true,true");
+check("v577 Ε24-10…14 (el + en; © form since v578 V77-3) pain scales: no 'βαθμιαίος', 'βαθιά κατεσταλμένος'; NRS bands 'common convention' + Gerbershagen 2011; VAS not 'equivalent' + Hjermstad 2011; FLACC attributed to IASP, no LOINC; CPOT '> 2 (Gélinas 2009; > 3 in some validations)'; same number of sentences el/en",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const T = d("tabs.js"), C = T.slice(T.indexOf("function PainScalesCard"), T.indexOf("\n}\n", T.indexOf("function PainScalesCard")));
+    return [!C.includes("βαθμιαίος") && C.includes("ο βαθιά κατεσταλμένος ασθενής μπορεί να πονά") && C.includes("a deeply sedated patient may hurt"),
+      C.includes("μετεγχειρητικά το κατώφλι θεραπείας είναι συχνά NRS ≥4 (Gerbershagen 2011)") && C.includes("after surgery the treatment threshold is often NRS ≥4 (Gerbershagen 2011)") && C.includes("Br J Anaesth 2011;107(4):619–26. doi:10.1093/bja/aer195"),
+      !/ισοδύναμη|equivalent to NRS/.test(C) && C.includes("δεν είναι πάντα εναλλάξιμες") && C.includes("not always interchangeable") && (C.match(/J Pain Symptom Manage 2011;41\(6\):1073/g) || []).length === 2,
+      !/University of Michigan\)|38213-5/.test(C) && (C.match(/\(IASP\)/g) || []).length === 4 && (C.match(/FLACC © 2002, The Regents of the University of Michigan/g) || []).length === 2,
+      C.includes("κατώφλι δράσης: > 2 (Gélinas 2009· σε ορισμένες επικυρώσεις > 3)") && C.includes("action threshold: > 2 (Gélinas 2009; > 3 in some validations)")].join(); })(), "true,true,true,true,true");
+check("v578 Ε24-15 neuraxial maximum volumes on laLimit: 95 kg / 150 cm woman → ropivacaine 0.75% and bupivacaine 0.5% 18.5 mL (same as LACalc); 18 kg no age → possible child, no volume; 10 y / 30 kg → child; 70 kg / 175 cm man → 28 mL as before; 125 kg no height → ask height",
+  run(`(() => { const R = (w, a, h, s) => laConcVolumes(w, a, h, s), mL = (v, n, p) => { const r = v.rows.find((x) => x.c.en === n && x.c.pct === p); return r.mL == null ? "none" : r.mL.toFixed(1); };
+    const ob = R("95", "45", "150", "F"), k = R("18", "", "", "M"), c = R("30", "10", "", "M"), n = R("70", "45", "175", "M"), q = R("125", "45", "", "M");
+    return [mL(ob, "Ropivacaine", 0.75), mL(ob, "Bupivacaine", 0.5), ob.lbw, k.kid && k.maybe, k.rows.every((r) => r.mL == null), c.kid && !c.maybe, c.rows.every((r) => r.mL == null), mL(n, "Ropivacaine", 0.75), n.lbw, q.askH, mL(q, "Bupivacaine", 0.5)].join(); })()`),
+  "18.5,18.5,true,true,true,true,true,28.0,false,true,30.0");
+check("v578 Ε24-15…21 + V77-1…4 texts (el + en; ropivacaine wording since v580 V79-1): card gets age/height/sex; child and obesity notes; ropivacaine ED95 12–15 / plain ~27 in Neuraxial and Obstetric; Lakhin 2014; 'SmPC: pregnant women 2–2.5 mL'; morphine 50–100 µg PROSPECT; Ali 2018; block volume sources, rectus sheath 10–15 mL; Jæger 2015; no asaIndications, no 'Tools → ASRA'; no '1 mg … elderly/renal'; PCA ACSQHC; no FLACC table, © 2002 Regents; full Gerbershagen / Gélinas references",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const T = d("tabs.js"), Rt = d("root.js"), cut = (a) => T.slice(T.indexOf(a), T.indexOf("\n}\n", T.indexOf(a)));
+    const N = cut("function NeuraxialCard"), O = cut("function ObstetricCard"), P = cut("function PostopAnalgesiaCard"), S = cut("function PainScalesCard");
+    return [/NeuraxialCard, \{ lang, weight, age, height, sex \}/.test(Rt), N.includes('"data-neur-child"') && N.includes("Πιθανό παιδί — συμπληρώστε ηλικία. ") && N.includes("όγκοι σε άλιπο βάρος") && N.includes("volumes on lean body weight"),
+      [N, O].every((x) => x.includes("η μόνη μελέτη ED95 απλού διαλύματος δίνει 26.8 mg (Khaw 2001)") && x.includes("the only ED95 study of plain solution gives 26.8 mg (Khaw 2001)") && !/20% λιγότερο|20% less potent|ED95 ~15 mg/.test(x)),
+      N.includes("(Lakhin 2014)· σε ambulatory") && N.includes('"SmPC: έγκυες 2–2.5 mL (10–12.5 mg)"') && N.includes('"SmPC: pregnant women 2–2.5 mL (10–12.5 mg)"') && !/20–30%/.test(N),
+      [N, O].every((x) => x.includes('v: "50–100 µg"') && x.includes("PROSPECT 2021") && x.includes("10–15 µg: λιγότερος κνησμός (Ali 2018)") && x.includes("10–15 µg: less pruritus (Ali 2018)") && !/v: "100 µg"/.test(x)),
+      (N.match(/όγκος: NYSORA/g) || []).length === 4 && (N.match(/volume: NYSORA/g) || []).length === 4 && N.includes("Onwochei, BJA Educ 2018") && N.includes("UCSF (ροπιβακαΐνη 0.2%, >50 kg)") && N.includes("10–15 mL/πλευρά (NYSORA)") && N.includes("10–15 mL/side (NYSORA)") && (N.match(/Jæger 2015, Br J Anaesth 115:920–6/g) || []).length === 2,
+      !/asaIndications|→ ASRA/.test(T) && N.includes("Εργαλεία → Αντιπηκτικά & Νευραξονικός.") && N.includes("Tools → Anticoagulants & Neuraxial."),
+      !/ηλικιωμένους\/νεφρική|elderly\/renal|O₂ σε όλους|O₂ for all/.test(P) && P.includes("διακοπή οπιοειδών μέχρι να ξυπνήσει ο ασθενής, μετά μικρότερη δόση (ACSQHC). Όριο ΑΣ και O₂: κατά τοπικό πρωτόκολλο.") && P.includes("withhold opioids until the patient is awake, then a smaller dose (ACSQHC). RR threshold and O₂: per local protocol."),
+      !/"Consolability"|"0–10"/.test(S) && S.includes('"data-flacc-ref"') && (S.match(/© 2002, The Regents of the University of Michigan/g) || []).length === 4 && !/38213-5/.test(T),
+      (S.match(/Br J Anaesth 2011;107\(4\):619–26/g) || []).length === 2 && (S.match(/Clin J Pain 2007;23\(6\):497–505/g) || []).length === 2 && (S.match(/J Pain Symptom Manage 2009;37\(1\):58–67/g) || []).length === 2].join(); })(), "true,true,true,true,true,true,true,true,true,true");
+check("v579 Ε24-22…26 (el + en) anticoagulants: Kopp 2025 doi in the header, no 'Guideline Central, via BoardsAcademy'; bloody/traumatic puncture line; thrombolytics without 'IA'; P2Y12 'next dose after removal (2C)'; clopidogrel restart (2C); targets (2C); 'measurement may be considered'; interim low-dose LMWH/UFH (2C) in the 3 high-dose rows; intervals unchanged",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const T = d("tabs.js"), A = run("ANTICOAG"), by = (n) => A.find((x) => x.nameEn.startsWith(n));
+    const hi = ["LMWH high dose", "Direct Xa inhibitors — high dose", "Dabigatran — high dose"].map(by);
+    return [T.includes("(Kopp κ.ά., Reg Anesth Pain Med 2025, doi:10.1136/rapm-2024-105766). Μετά από αιματηρή/τραυματική παρακέντηση εξετάστε μεγαλύτερο διάστημα") && T.includes("(Kopp et al., Reg Anesth Pain Med 2025, doi:10.1136/rapm-2024-105766). After a bloody/traumatic puncture consider a longer interval") && !/via BoardsAcademy|μέσω BoardsAcademy/.test(T),
+      !/IA\)/.test(by("Thrombolytics").stopEl + by("Thrombolytics").stopEn),
+      ["Clopidogrel", "Prasugrel", "Ticagrelor"].every((n) => by(n).noteEl === "Διαστήματα 1C. Με καθετήρα in situ, η επόμενη δόση μόνο μετά την αφαίρεσή του (2C)." && by(n).noteEn === "Intervals 1C. With a catheter in situ, the next dose only after removal (2C).") && /\(2C\)$/.test(by("Clopidogrel").restartEn),
+      /≤0\.1 IU\/mL, especially if CrCl <30 \(2C\)/.test(hi[0].noteEn) && hi[1].noteEn.includes("(2C). Measurement may be considered if CrCl <30 (2C).") && hi[1].noteEl.includes("Μπορεί να εξεταστεί μέτρηση σε CrCl <30 (2C)."),
+      hi.every((x) => x.restartEl.endsWith("· ενδιάμεσα χαμηλή δόση LMWH/UFH με καθετήρα in situ (2C)") && x.restartEn.endsWith("· low-dose LMWH/UFH in the interim with a catheter in situ (2C)")),
+      [hi[0].stopEn, hi[1].stopEn, hi[2].stopEn, by("Aspirin high dose").stopEn].join("|") === "24 h · CrCl <30: 48 h (or halve the dose)|72 h · CrCl <30: until laboratory target|72 h · CrCl <50: until laboratory target|3 days (with normal platelet count) to 7 days"].join(); })(), "true,true,true,true,true,true");
+check("v580 Ε25-2 renal equations need sex: no sex → no value; F → ×0.85 and female constants; 70 y, 60 kg, Cr 1.2: CG 41.3 (F) / 48.6 (M), eGFR 48.7 (F, G3a)",
+  run(`[crclCG(70, 60, 1.2, ""), egfrCKDEPI2021(70, 1.2, undefined), crclCG(70, 60, 1.2, "F").toFixed(1), crclCG(70, 60, 1.2, "M").toFixed(1), egfrCKDEPI2021(70, 1.2, "F").toFixed(1), ckdStage(egfrCKDEPI2021(70, 1.2, "F"))].join()`), ",,41.3,48.6,48.7,G3a");
+check("v580 Ε25-1 quick calculators: 15 kg no age and 10 y → red band, no mmol/h, no '2 g', no '150 mL'; 70 kg / 40 y → same rows as before + 'Adults'; torsades ERC 2025 ALS",
+  (function () { const R = (w, a, l) => JSON.stringify(run(`(() => { const out = []; const walk = (n) => { if (n == null || n === false) return; if (Array.isArray(n)) return n.forEach(walk); if (typeof n === "object" && n.props) { if (typeof n.type === "function") return walk(n.type(n.props)); Object.keys(n.props).forEach((k) => { if (k !== "children" && typeof n.props[k] === "string") out.push(n.props[k]); }); return walk(n.props.children); } out.push(String(n)); };
+      const ce = React.createElement; React.createElement = (type, props, ...children) => ({ type, props: Object.assign({}, props, { children }) }); try { walk(QuickCalcCard({ lang: "${l}", weight: "${w}", age: "${a}" })); } finally { React.createElement = ce; } return out.join(" | "); })()`));
+    const k15 = R("15", "", "el"), k10 = R("32", "10", "el"), ad = R("70", "40", "el"), en = R("70", "40", "en");
+    const none = (x) => !/mmol\/h|"2 g"|\| 2 g \||150 mL|8 mmol/.test(x);
+    return [none(k15) && k15.includes("Πιθανό παιδί") && k15.includes("δεν εμφανίζονται για παιδί"), none(k10) && !k10.includes("Πιθανό παιδί") && k10.includes("ΕΝΗΛΙΚΩΝ"),
+      ad.includes("Ενήλικες") && ad.includes("≤ 10 mmol/h") && ad.includes("≤ 20 mmol/h") && ad.includes("NaCl 3% 150 mL") && ad.includes("= 8 mmol IV σε 10 min · επανάληψη μία φορά αν χρειαστεί (ERC 2025 ALS)") && !/emDocs|IV push/.test(ad),
+      en.includes("Adults") && en.includes("= 8 mmol IV over 10 min · may be repeated once (ERC 2025 ALS)") && !/emDocs/.test(en)].join(); })(), "true,true,true,true");
+check("v580 Ε25-3 + V79-1 + V79-2 texts (el + en): obesity 'studies differ (Winter 2012; PMC4833161)', no 'prefer this value'; isobaric ropivacaine 'only with an intrathecal opioid' in Obstetric and Neuraxial; dabigatran high 'Interval 1C … (2C)'",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const T = d("tabs.js"), cut = (a) => T.slice(T.indexOf(a), T.indexOf("\n}\n", T.indexOf(a))), Rn = cut("function RenalFunctionCalc"), N = cut("function NeuraxialCard"), O = cut("function ObstetricCard"), dab = run("ANTICOAG").find((x) => x.nameEn === "Dabigatran — high dose");
+    return [Rn.includes("οι μελέτες διαφέρουν (Winter 2012· PMC4833161)") && Rn.includes("studies differ (Winter 2012; PMC4833161)") && !/προτιμήστε αυτή την τιμή|prefer this value/.test(Rn) && (Rn.match(/Pharmacotherapy 2012;32:604–12/g) || []).length === 2,
+      [N, O].every((x) => x.includes("RCT με ισοβαρή 12–15 mg χωρίς οπιοειδές") && x.includes("RCTs of isobaric 12–15 mg without opioid")),
+      dab.noteEl.startsWith("Διάστημα 1C. Στόχος επίπεδο <30 ng/mL ή φυσιολογικός χρόνος θρομβίνης (2C).") && dab.noteEn.startsWith("Interval 1C. Target level <30 ng/mL or normal thrombin time (2C).")].join(); })(), "true,true,true");
+check("v581 Ε25-5/7/9 sedation: 15 kg no age → red band, no dose in mg/mcg/mL (also with 'Adults' chosen); 15 kg / 4 y → paediatric doses; 70 kg no age → adult; -5 kg → no value; age -3 → ask age; 'Adults' chosen at 8 y → mismatch band; remifentanil 0.5–1",
+  (function () { const R = (w, a, pick) => JSON.stringify(run(`(() => { const out = []; const walk = (n) => { if (n == null || n === false) return; if (Array.isArray(n)) return n.forEach(walk); if (typeof n === "object" && n.props) { if (typeof n.type === "function") return walk(n.type(n.props)); Object.keys(n.props).forEach((k) => { if (k !== "children" && typeof n.props[k] === "string") out.push(n.props[k]); }); return walk(n.props.children); } out.push(String(n)); };
+      const ce = React.createElement, us = React.useState; let first = true; React.createElement = (type, props, ...children) => ({ type, props: Object.assign({}, props, { children }) }); React.useState = (v) => { if (first) { first = false; return [${pick ? '"' + pick + '"' : "null"}, () => {}]; } return [v, () => {}]; };
+      try { walk(SedationCalc({ lang: "el", weight: "${w}", age: "${a}" })); } finally { React.createElement = ce; React.useState = us; } return out.join(" | "); })()`));
+    const dose = (x) => /\| \d[\d.–]* (mcg|mg|mL\/h) \|/.test(x);
+    const k = R("15", ""), kA = R("15", "", "adult"), k4 = R("15", "4"), ad = R("70", ""), neg = R("-5", "40"), na = R("70", "-3"), mm = R("25", "8", "adult");
+    return [k.includes("data-sed-child") || k.includes("Πιθανό παιδί — συμπληρώστε ηλικία"), !dose(k), !dose(kA) && kA.includes("Πιθανό παιδί"), dose(k4) && !k4.includes("Πιθανό παιδί"), dose(ad) && !ad.includes("Πιθανό παιδί"), !dose(neg) && neg.includes("Συμπληρώστε βάρος"), !dose(na), mm.includes("Η ηλικία είναι 8 ετών — έχετε επιλέξει Ενήλικες."),
+      run(`SED_DRUGS.find((d) => d.id === "remi").adult(40).items[0].lo + "-" + SED_DRUGS.find((d) => d.id === "remi").adult(40).items[0].hi`) === "0.5-1"].join(); })(), "true,true,true,true,true,true,true,true,true");
+check("v581 Ε25-9/10 vasopressors: 'w > 0' guards; noradrenaline buttons 'base' + final concentration el/en with the same v (80/160/320)",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const T = d("tabs.js"), C = T.slice(T.indexOf("function VasopressorCalc"), T.indexOf("\n}\n", T.indexOf("function VasopressorCalc"))), n = run("VASOPRESSORS").find((x) => x.id === "nora");
+    return [C.includes("const w = Math.max(0, parseFloat(weight) || 0);") && C.includes("if (w > 0) rate = dose") && C.includes("w > 0 ? dv * w * 60 / concOk") && C.includes("el && c.labelEl ? c.labelEl : c.label"),
+      n.concs.map((c) => c.v + "|" + c.labelEl + "|" + c.label).join(";") === "80|4 mg βάσης/50 mL (80 µg/mL)|4 mg base/50 mL (80 µg/mL);160|8 mg βάσης/50 mL (160 µg/mL)|8 mg base/50 mL (160 µg/mL);320|16 mg βάσης/50 mL (320 µg/mL)|16 mg base/50 mL (320 µg/mL)"].join(); })(), "true,true");
+check("v581 V80-1 ropivacaine (el + en, Obstetric and Neuraxial): new wording, no 'only with an intrathecal opioid'; Vakiarou overall ED95 11.4–26.8; intrathecal morphine 50–100 µg in the Vakiarou note; AER 2022 / Sethi 2019 in Sources; naloxone 40 mcg kept (author)",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const T = d("tabs.js"), cut = (a) => T.slice(T.indexOf(a), T.indexOf("\n}\n", T.indexOf(a))), N = cut("function NeuraxialCard"), O = cut("function ObstetricCard");
+    return [[N, O].every((x) => x.includes("RCT με ισοβαρή 12–15 mg χωρίς οπιοειδές αναφέρουν επαρκή αναισθησία (AER 2022· Sethi 2019)· η μόνη μελέτη ED95 απλού διαλύματος δίνει 26.8 mg (Khaw 2001)") && x.includes("RCTs of isobaric 12–15 mg without opioid report adequate anaesthesia (AER 2022; Sethi 2019); the only ED95 study of plain solution gives 26.8 mg (Khaw 2001)") && !/μόνο μαζί με ενδορραχιαίο οπιοειδές|only with an intrathecal opioid/.test(x)),
+      T.includes("(συνολικό εύρος ED95 11.4–26.8 mg· πολλές με υπέρβαρο διάλυμα)") && T.includes("(overall ED95 range 11.4–26.8 mg; many with hyperbaric solution)") && T.includes("Ενδορραχιαία μορφίνη 50–100 µg (PROSPECT 2021)") && T.includes("Intrathecal morphine 50–100 µg (PROSPECT 2021)") && !/μορφίνη 100 µg και|morphine 100 µg and/.test(T),
+      T.includes("AER 2022, PMC9701329") && T.includes("Sethi 2019, PMC6886820"), T.includes("ναλοξόνη 40 mcg IV ανά 2–3 min") && T.includes("naloxone 40 mcg IV every 2–3 min")].join(); })(), "true,true,true,true");
+check("v582 Ε25-11/13/14/17 TCI: Kataria 20 kg → V1 10.4 L; 6 y/20 kg → Marsh and Maitre invalid; 12 y/40 kg → Marsh, Schnider, Minto invalid; 22 y → Minto valid, Schnider invalid; 17 y → Marsh valid; no age 20 kg (possible child) → Marsh invalid, no age 70 kg → Marsh valid; Gepts 13 y invalid, 14 y valid; Minto 130 kg/165 cm F invalid; Paedfusor 6 y valid",
+  run(`(() => { const M = (id) => TCI_MODELS.find((m) => m.id === id); const C = (w, h, a, s) => ({ w, h, a: a == null ? 0 : a, hasA: a != null, pk: possibleKid(String(w), a == null ? "" : String(a)), s }); const V = (id, c) => tciValid(M(id), c);
+    return [(M("kataria").v1k * 20).toFixed(1), V("marsh", C(20, 115, 6, "M")), V("maitre", C(20, 115, 6, "M")), V("marsh", C(40, 150, 12, "F")), V("schnider", C(40, 150, 12, "F")), V("minto", C(40, 150, 12, "F")), V("minto", C(70, 175, 22, "M")), V("schnider", C(70, 175, 22, "M")), V("marsh", C(60, 170, 17, "M")), V("marsh", C(20, 0, null, "M")), V("marsh", C(70, 0, null, "M")), V("gepts", C(50, 160, 13, "M")), V("gepts", C(50, 160, 14, "M")), V("minto", C(130, 165, 45, "F")), V("paedfusor", C(20, 115, 6, "M"))].join(); })()`),
+  "10.4,false,false,false,false,false,true,false,true,false,true,false,true,false,true");
+check("v582 Ε25-12/15/16 ventilation (el + en): no 'Dead space Vd/Vt' label, no '20–35% (LITFL)' hint, no status for the fraction; footnote volumetric capnography; Global 2024 (Matthay 2024); Vt 'danger' only > 8",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const T = d("tabs.js"), P = d("primitives.js");
+    return [!/Νεκρός χώρος Vd\/Vt"|Dead space Vd\/Vt"|φυσιολ\. 20–35% \(LITFL\)|normal 20–35% \(LITFL\)/.test(T) && T.includes('label: el ? "Διαφορά PaCO₂−PETCO₂ (κλάσμα)" : "PaCO₂−PETCO₂ difference (fraction)"'),
+      T.includes("χρειάζεται μικτό εκπνεόμενο CO₂ (ογκομετρική καπνογραφία)") && T.includes("needs mixed expired CO₂ (volumetric capnography)") && !/PETCO₂ αντί μικτού φλεβικού|PETCO₂ surrogate/.test(T),
+      T.includes("Global 2024: και SpO₂/FiO₂ ≤315 (SpO₂ ≤97%), HFNO ≥30 L/min (Matthay 2024)") && T.includes("Global 2024: also SpO₂/FiO₂ ≤315 (SpO₂ ≤97%), HFNO ≥30 L/min (Matthay 2024)") && T.includes("PMC10870872"),
+      T.includes('status: vtPerKg > 8 ? "danger" : "ok"') && P.includes('"data-tci-age": m.id') && P.includes("Μοντέλο ενηλίκων: ") && P.includes("Adult model: ")].join(); })(), "true,true,true,true");
+check("v583 V82-1/2/3 TCI: Hannivoort 12 y/40 kg invalid, 30 y valid, 130/165 F valid with caution; Schnider/Minto 'Absalom 2009' el/en; Sources Absalom 2009 and Morse 2021; adults outside study ages → 'alternatively Eleveld'",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const F = d("formulas.js"), P = d("primitives.js"), T = d("tabs.js");
+    const r = run(`(() => { const M = TCI_MODELS.find((m) => m.id === "hannivoort"); const C = (w, h, a, s) => ({ w, h, a, hasA: true, pk: false, s }); return [tciValid(M, C(40, 150, 12, "F")), tciValid(M, C(70, 175, 30, "M")), tciValid(M, C(130, 165, 45, "F")), M.caution(C(130, 165, 45, "F")), M.caution(C(70, 175, 30, "M"))].join(); })()`);
+    return [r === "false,true,true,true,false", (F.match(/\(Absalom 2009\)/g) || []).length === 4 && F.includes("αποκλείει από BMI >35 στις γυναίκες (αυστηρότερο όριο)") && F.includes("excludes women from BMI >35 (stricter limit)"),
+      T.includes("Br J Anaesth 2009;103(1):26–37") && T.includes("PMC8306792"), P.includes('"Εκτός ηλικιών της μελέτης: " + m.ageNoteEl + " — εναλλακτικά Eleveld."') && P.includes('"Outside the study ages: " + m.ageNoteEn + " — alternatively Eleveld."') && P.includes('"data-tci-caution": m.id')].join(); })(), "true,true,true,true");
+check("v583 Ε25-18…21: spirometry needs FEV₁ AND DLCO (no 'Low risk' with FEV₁ alone); GOLD only if FEV₁/FVC <70%; NIVAS 293; Fick O₂ER from content; NIV slide citation marked unverified",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const T = d("tabs.js");
+    return [T.includes("const needBoth = (ppoF == null) !== (ppoD == null);") && T.includes("Χρειάζεται και DLCO (ACCP 2013: FEV₁ και DLCO σε όλους)") && T.includes("DLCO is needed too (ACCP 2013: FEV₁ and DLCO in all patients)") && T.includes('"data-spiro-next": needBoth ? "need-both" : "1"'),
+      T.includes('f != null && rt != null && rt < 70 && /* @__PURE__ */ React.createElement(Row, { l: el ? "Βαρύτητα κατά FEV₁ (GOLD)"'),
+      T.includes('el: "293 ασθενείς (ανάλυση κατά πρόθεση θεραπείας)') && T.includes('en: "293 patients (intention-to-treat analysis)') && !/"298 (ασθενείς|patients)/.test(T),
+      T.includes("const o2er = Hb > 0 && Sa > 0 && Sv > 0 && ca > 0 ? ((ca - cv) / ca) * 100 : null;") && T.includes("— το άρθρο δεν έχει επιβεβαιωθεί.") && T.includes("— the article has not been verified.")].join(); })(), "true,true,true,true");
+check("v584 contact form: Google Form URL, opened in a new tab with rel noopener, 'Do not enter patient details' el/en, privacy text mentions the form, no mailto and no e-mail address in the app",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const all = ["data.js", "formulas.js", "primitives.js", "tabs.js", "root.js"].map(d).join("\n");
+    return [run("CONTACT_FORM_URL") === "https://docs.google.com/forms/d/e/1FAIpQLScmRfvla9S7oK2rrVG2RlmbiH4uoh6yWSU66JOeaAVBpgS2Gg/viewform",
+      all.includes('"data-contact": "1", href: CONTACT_FORM_URL, target: "_blank", rel: "noopener noreferrer"') && all.includes("minHeight: 44"),
+      all.includes("Μη γράφετε στοιχεία ασθενών.") && all.includes("Do not enter patient details.") && all.includes("Η φόρμα επικοινωνίας είναι φόρμα Google εκτός εφαρμογής") && all.includes("The contact form is a Google form outside the app"),
+      !/mailto:|REPORT_EMAIL/.test(all) && !/[\w.+-]+@[\w-]+\.(com|gr|org)/.test(all)].join(); })(), "true,true,true,true");
+check("v585 cardiovascular disease and pregnancy (ESC 2025): tool registered and rendered, el/en same number of items and same numbers, key values present, ESC 2025 doi in Sources",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const Rt = d("root.js"), T = d("tabs.js"); const C = run("CARDPREG");
+    const nums = (x) => (x.match(/\d+(?:[.,]\d+)?/g) || []).join(" ");
+    const elAll = C.map((c) => c[1]).join(" "), enAll = C.map((c) => c[2]).join(" ");
+    const R = (l) => JSON.stringify(run(`(() => { const out = []; const walk = (n) => { if (n == null || n === false) return; if (Array.isArray(n)) return n.forEach(walk); if (typeof n === "object" && n.props) { if (typeof n.type === "function" && n.type !== React.Fragment) return walk(n.type(n.props)); return walk(n.props.children); } out.push(String(n)); };
+      const ce = React.createElement; React.createElement = (type, props, ...children) => ({ type, props: Object.assign({}, props, { children }) }); try { walk(CardiacPregnancyCard({ lang: "${l}" })); } finally { React.createElement = ce; } return out.join(" | "); })()`));
+    const rel = R("el"), ren = R("en");
+    return [/id: "cardpreg", group: "subspecialty", el: "Καρδιοπάθεια και κύηση \(ESC 2025\)"/.test(Rt) && /cardpreg: "ref"/.test(Rt) && /cardpreg:"pregnant"/.test(Rt) && /sec\.id === "cardpreg" && React\.createElement\(CardiacPregnancyCard, \{ lang \}\)/.test(Rt),
+      C.length >= 30 && C.every((c) => ["note", "sec", "b", "w"].includes(c[0]) && c[1] && c[2]) && C.every((c) => nums(c[1]).replace(/,/g, ".") === nums(c[2]).replace(/,/g, ".")),
+      ["25 U/kg", "2 IU", "10 min", "12 mU/min", "4 h", "500 mL", "36 mL/h", "24 h", "≥36 h", "4–6 h", "7–14", "8–10", "39", "1 mg ανά 100 IU", "(I C)", "(IIa C)", "(IIb C)", "(III C)", "(I B)"].every((k) => elAll.includes(k)),
+      ["25 U/kg", "2 IU", "12 mU/min", "36 mL/h", "≥36 h", "4–6 h", "7–14", "1 mg per 100 IU"].every((k) => enAll.includes(k)) && !/επαγωγικ/.test(elAll),
+      rel.includes("Κίνδυνος κατά mWHO 2.0") && rel.includes("Ωδινοποιητικά") && ren.includes("Uterotonics") && rel.includes("σελ. 4477–4491"),
+      T.includes("2025 ESC Guidelines for the management of cardiovascular disease and pregnancy. Eur Heart J 2025;46:4462–4568. doi:10.1093/eurheartj/ehaf193")].join(); })(), "true,true,true,true,true,true");
+const v586d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+const v586R = (expr) => { const vm2 = require("vm"); const R = { Fragment: Symbol("F"), Component: class {}, createElement: (type, props, ...children) => ({ type, props: Object.assign({}, props, { children }) }), useState: (v) => [typeof v === "function" ? v() : v, () => {}], useRef: (v) => ({ current: v === undefined ? null : v }), useEffect: () => {}, useMemo: (f) => f(), useLayoutEffect: () => {}, useCallback: (f) => f };
+  const c = { React: R, window: { localStorage: null, addEventListener() {}, removeEventListener() {}, dispatchEvent() {} }, console, setTimeout: () => 0, clearTimeout() {}, Event: function () {} }; vm2.createContext(c);
+  vm2.runInContext(src + `;this.__r = (() => { const out = []; const walk = (n) => { if (n == null || n === false || n === true) return; if (Array.isArray(n)) return n.forEach(walk); if (typeof n === "object" && n.props) { if (typeof n.type === "function") return walk(n.type(n.props)); Object.keys(n.props).forEach((k) => { if (k !== "children" && typeof n.props[k] === "string") out.push(k + "=" + n.props[k]); }); return walk(n.props.children); } out.push(String(n)); }; walk(${expr}); return out.join(" | "); })();`, c); return c.__r; };
+check("v586 Ε25-22 neonate fluids: 3.5 kg / age 0 → no 4-2-1, no deficit, NG29 table (50–60 … 120–150); age 0.1 y (36 days) → 4-2-1 14 mL/h; no age → 'Enter the age'; neoUnder28 boundary 27/28 days",
+  (function () { const n0 = v586R(`FluidsCalc({ lang: "el", weight: "3.5", age: "0", sex: "M" })`), n1 = v586R(`FluidsCalc({ lang: "en", weight: "3.5", age: "0.1", sex: "M" })`), n2 = v586R(`FluidsCalc({ lang: "el", weight: "3.5", age: "", sex: "M" })`);
+    return [!/14 mL\/h/.test(n0) && !n0.includes("Συντήρηση 4-2-1") && n0.includes("data-neo-fluids=term") && ["50–60", "70–80", "80–100", "100–120", "120–150"].every((x) => n0.includes(x)) && n0.includes("NICE NG29"),
+      n1.includes("14 mL/h") && /maintenance 4-2-1/i.test(n1) && !n1.includes("data-neo-fluids"),
+      n2.includes("14 mL/h") && n2.includes("data-neo-ask=1"),
+      run(`neoUnder28(String(27 / 365))`) === true && run(`neoUnder28(String(28 / 365))`) === false && run(`neoUnder28("")`) === false].join(); })(), "true,true,true,true");
+check("v586 Ε25-22 rule 3: PedsCard maintenance row uses neoUnder28 ('—' under 28 days); NG29 in Sources; footnote 'from 28 days (NICE NG29)' el/en",
+  (function () { const T = v586d("tabs.js");
+    return [/v: neoUnder28\(age\) \? "—" : `\$\{fmt\(maint421\(w\)\)\} mL\/h`/.test(T) && (T.match(/maint421\(/g) || []).length === 2,
+      T.includes("Intravenous fluid therapy in children and young people in hospital. NICE guideline NG29, 2015"),
+      T.includes("Συντήρηση κατά Holliday & Segar (4-2-1), από 28 ημερών (NICE NG29).") && T.includes("Maintenance per Holliday & Segar (4-2-1), from 28 days of life (NICE NG29).")].join(); })(), "true,true,true");
+check("v586 Ε25-23 hydromorphone PO: to OME ×5 (6 mg → 30), from OME ÷7.5 (60 → 8 mg), src 'ANZCA 5 · NHS Scotland 5–7.5', no FPM",
+  (function () { const o = run(`OPIOIDS.find((x) => x.id === "hydro-po")`); return [o.f === 5, o.fFrom === 7.5, 60 / (o.fFrom || o.f) === 8, o.src === "ANZCA 5 · NHS Scotland 5–7.5"].join(); })(), "true,true,true,true");
+check("v586 Ε25-24 CSHT: no 'μέγιστο'/'maximum', propofol < 40 min up to 8 h (OpenAnesthesia), fentanyl rises with duration (Hughes 1992), remifentanil 3–4 min (Muellejans 2006 doi in Sources), no Peck & Hill / Deranged Physiology",
+  (function () { const T = v586d("tabs.js"); const C = T.slice(T.indexOf("function CSHTCalc"), T.indexOf("function MultiScoreCard"));
+    return [!/μέγιστο|maximum|Peck|Deranged/.test(C), C.includes('v: "< 40 min", hint: el ? "εγχύσεις έως 8 h · OpenAnesthesia"') && C.includes("Hughes 1992") && C.includes('v: "3–4 min"') && C.includes("Muellejans 2006"),
+      T.includes("doi:10.1186/cc4939") && !/Peck & Hill/.test(T)].join(); })(), "true,true,true");
+check("v586 Ε25-25 TOF children: 'Sugammadex: rocuronium only (Bridion SmPC, from birth) — 4 mg/kg at PTC 1–2, 2 mg/kg at T2' el/en; footnote adults roc/vec, children roc only",
+  (function () { const T = v586d("tabs.js");
+    return [T.includes("Sugammadex: μόνο για ροκουρόνιο (SmPC Bridion, από τη γέννηση) — 4 mg/kg σε PTC 1–2, 2 mg/kg σε T2") && T.includes("Sugammadex: rocuronium only (Bridion SmPC, from birth) — 4 mg/kg at PTC 1–2, 2 mg/kg at T2"),
+      T.includes("Ενήλικες: ροκουρόνιο/βεκουρόνιο· παιδιά: μόνο ροκουρόνιο.") && T.includes("Adults: rocuronium/vecuronium; children: rocuronium only.") && !T.includes("Μόνο για ροκουρόνιο/βεκουρόνιο")].join(); })(), "true,true");
+check("v586 V85-1…4 + oxytocin: endocarditis high risk defined, Heart Team from mWHO II–III, protamine 24 h (Fig. 5) / 12 h (text), uncomplicated mechanical valve; OXY_ESC2025 used by CARDPREG and the Oxytocin card (one value); el/en numbers still equal",
+  (function () { const C = run("CARDPREG"), el = C.map((c) => c[1]).join(" "), en = C.map((c) => c[2]).join(" ");
+    const nums = (x) => (x.match(/\d+(?:[.,]\d+)?/g) || []).join(" ");
+    const oxy = run(`DRUGS.find((d) => d.id === "oxytocin").doses.find((x) => /ESC 2025/.test(x.el))`), O = run("OXY_ESC2025");
+    return [el.includes("προσθετική βαλβίδα, προηγούμενη ενδοκαρδίτιδα, μεταμόσχευση καρδιάς με υπολειπόμενη βαλβιδοπάθεια) (IIb C)") && en.includes("prosthetic valve, previous endocarditis, heart transplant with residual valve disease) (IIb C)"),
+      el.includes("Για mWHO 2.0 II–III και πάνω, η φροντίδα σχεδιάζεται με την Pregnancy Heart Team") && en.includes("For mWHO 2.0 II–III and above, care is planned"),
+      el.includes("(η Εικόνα 5 της ESC γράφει «σκέψη» για τοκετό μέσα σε 24 h· το κείμενο: πρωταμίνη εντός 12 h)") && el.includes("μηχανική βαλβίδα χωρίς επιπλοκές με σταθερό INR") && en.includes("uncomplicated mechanical valve with stable INR"),
+      !!oxy && oxy.fixed === O.el && oxy.fixedEn === O.en && el.includes(O.el) && en.includes(O.en) && O.el.includes("12 mU/min") && O.en.includes("36 mL/h") && oxy.el === "Καρδιοπάθεια — μετά τη γέννηση (ESC 2025 §4.6.3.1)",
+      C.every((c) => nums(c[1]).replace(/,/g, ".") === nums(c[2]).replace(/,/g, "."))].join(); })(), "true,true,true,true,true");
+check("v587 thrombectomy protocol removed (author 14/12/2026): no THROMBECTOMY/ThrombectomyCard, no tool entry/tier/icon/render, no Ktorou/Κτώρου credit, its 4 references gone, Matsota credit kept, not in the audit registry",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const Ts = d("tabs.js"), Rt = d("root.js"), reg = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "audit", "audit-registry.json"), "utf8"));
+    return [!/THROMBECTOMY|ThrombectomyCard/.test(Ts + Rt), !/id: "thrombectomy"|thrombectomy: "ref"|thrombectomy:"stroke"/.test(Rt), !/Κτώρου|Ktorou|μηχανική θρομβεκτομή/.test(Ts),
+      !["PMID 18617663", "neurintsurg-2018-014127", "2396987319832140"].some((x) => Ts.includes(x)) /* v588: ESO 2025 BP (esj/aakag004) back as a source of the new tool */,
+      Ts.includes("επιμέλεια Καθηγήτριας Π. Ματσώτα") && Ts.includes("edited by Prof. P. Matsota"),
+      !reg.items.some((x) => x.id === "thrombectomy")].join(); })(), "true,true,true,true,true,true");
+check("v588 new tool 'Mechanical thrombectomy — anaesthesia': registered (evt, ref, stroke icon, render), el/en same items and same numbers, key values (140–180, <105, ≤185/110, ≤180/105, <140, 72 h, 24 h, 92%, 35–45, 70–140 mg/dL), no drug doses, 7 sources once, no departmental protocol",
+  (function () { const d = (f) => require("fs").readFileSync(require("path").join(__dirname, "..", "src", f), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const Rt = d("root.js"), Ts = d("tabs.js"), C = run("EVT_ANAES"), nums = (x) => (x.match(/\d+(?:[.,]\d+)?/g) || []).join(" ");
+    const el = C.map((c) => c[1]).join(" "), en = C.map((c) => c[2]).join(" ");
+    return [/id: "evt", group: "subspecialty", el: "Μηχανική θρομβεκτομή — αναισθησία"/.test(Rt) && /evt: "ref"/.test(Rt) && /evt:"stroke"/.test(Rt) && /sec\.id === "evt" && React\.createElement\(EvtAnaesCard, \{ lang \}\)/.test(Rt),
+      C.length >= 20 && C.every((c) => ["note", "sec", "b", "w"].includes(c[0]) && c[1] && c[2] && nums(c[1]) === nums(c[2])),
+      ["ΣΑΠ 140–180 mmHg, ΔΑΠ <105 mmHg (SNACC 2014)", "≤185/110 mmHg (AHA/ASA 2026, §4.3 · 2a, B-NR)", "≤180/105 mmHg (AHA/ASA 2026 · 2a, B-NR", "<140 mmHg — επιβλαβής για τις πρώτες 72 h (AHA/ASA 2026 · 3: Harm, A)", "όχι στις πρώτες 24 h (ESO 2025, υψηλή βεβαιότητα)", "(AHA/ASA 2026, §4.7.4 · COR 1, LOE B-R)", "SaO₂ >92%", "PaCO₂ 35–45 mmHg", "70–140 mg/dL (3.9–7.8 mmol/L)", "OR 1.22, 95% CrI 0.79–1.87", "140 έναντι 170 mmHg"].every((x) => el.includes(x)),
+      !/\bmg\/(kg|h|min)\b|\bµg\b|λαβηταλόλη|labetalol/i.test(el + en),
+      ["doi:10.1161/STR.0000000000000513", "doi:10.1093/esj/aakag004", "Stroke 2014;45(8):e138–e150", "doi:10.1007/s12630-022-02224-1", "doi:10.1001/jamaneurol.2025.3775", "doi:10.1001/jamaneurol.2023.0413", "NCT05645861"].every((x) => Ts.split(x).length === 2),
+      !/Κτώρου|Ktorou|THROMBECTOMY/.test(Ts)].join(); })(), "true,true,true,true,true,true");
+check("v589 V88-1…4: hyperoxia only within 6 h, NIHSS 10–20, ASPECTS ≥6, M1/carotid terminus (el/en) · SpO₂ >94% in hypoxaemia (AHA 1, C-LD) next to >92% · SNACC J Neurosurg Anesthesiol 2014;26(2):95–108 + republished Stroke · SEGA/AMETIS anterior circulation",
+  (function () { const C = run("EVT_ANAES"), el = C.map((c) => c[1]).join(" "), en = C.map((c) => c[2]).join(" ");
+    const Ts = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    return [el.includes("μπορεί να είναι λογική μόνο εντός 6 h, NIHSS 10–20, ASPECTS ≥6, απόφραξη M1/τελικής καρωτίδας (AHA/ASA 2026, §4.1 · 2b, B-R)") && en.includes("may be reasonable only within 6 h, NIHSS 10–20, ASPECTS ≥6, M1/carotid-terminus occlusion") && !el.includes("εντός 6 h: μπορεί να είναι λογική"),
+      el.includes("SaO₂ >92%, PaO₂ >60 mmHg (CJA 2022 · SNACC 2014)· AHA/ASA 2026: σε υποξαιμία O₂ για SpO₂ >94% (1, C-LD)") && en.includes("O₂ for SpO₂ >94% (1, C-LD)"),
+      Ts.includes("J Neurosurg Anesthesiol 2014;26(2):95–108; republished in Stroke 2014;45(8):e138–e150") && Ts.includes("SNACC 2014 (J Neurosurg Anesthesiol 2014)"),
+      el.includes("SEGA (2025, 260 ασθενείς, πρόσθια κυκλοφορία)") && el.includes("AMETIS (2023, 273 ασθενείς, πρόσθια κυκλοφορία)") && en.includes("SEGA (2025, 260 patients, anterior circulation)") && en.includes("AMETIS (2023, 273 patients, anterior circulation)")].join(); })(), "true,true,true,true");
+check("v590 DETERMINE: new-data line after MASTERSTROKE (432, MAP within 10%, SBP 140–180, 44.2% vs 48.8%), el/en same numbers, footnote and Sources (doi:10.1212/WNL.0000000000218420 once)",
+  (function () { const C = run("EVT_ANAES"); const i = C.findIndex((c) => c[1].includes("DETERMINE")), m = C.findIndex((c) => c[1].includes("MASTERSTROKE"));
+    const nums = (x) => (x.match(/\d+(?:[.,]\d+)?/g) || []).join(" ");
+    const Ts = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    return [i === m + 1 && ["432 ασθενείς", "ΜΑΠ εντός 10%", "ΣΑΠ 140–180 mmHg", "44.2% έναντι 48.8%"].every((x) => C[i][1].includes(x)) && C[i][2].includes("44.2% vs 48.8%") && nums(C[i][1]) === nums(C[i][2]),
+      Ts.split("doi:10.1212/WNL.0000000000218420").length === 2 && Ts.includes("DETERMINE (Neurology 2026) · HOPE (JAMA Neurol 2026) — βλ. Πηγές.") && Ts.includes("DETERMINE (Neurology 2026) · HOPE (JAMA Neurol 2026) — see Sources.")].join(); })(), "true,true");
+const v591R = (expr, pick) => { const vm2 = require("vm"); const R = { Fragment: Symbol("F"), Component: class {}, createElement: (type, props, ...children) => ({ type, props: Object.assign({}, props, { children }) }), useState: (v) => [v === "anaphylaxis" && pick ? pick : typeof v === "function" ? v() : v, () => {}], useRef: (v) => ({ current: v === undefined ? null : v }), useEffect: () => {}, useMemo: (f) => f(), useLayoutEffect: () => {}, useCallback: (f) => f };
+  const c = { React: R, window: { localStorage: null, addEventListener() {}, removeEventListener() {}, dispatchEvent() {} }, console, setTimeout: () => 0, clearTimeout() {}, Event: function () {} }; vm2.createContext(c);
+  vm2.runInContext(src + `;this.__r = (() => { const out = []; const walk = (n) => { if (n == null || n === false || n === true) return; if (Array.isArray(n)) return n.forEach(walk); if (typeof n === "object" && n.props) { if (typeof n.type === "function") return walk(n.type(n.props)); return walk(n.props.children); } out.push(String(n)); }; walk(${expr}); return out.join(""); })();`, c); return c.__r; };
+check("v591 Ε28-1 crises in a child (15 kg / 5 y) and with no age: every fixed adult dose labelled 'Ενήλικες' + 'Παιδιά: όχι αυτές οι δόσεις'; adult (40 y) unchanged without labels; Ε28-4 'μετά έγχυση 1 g σε 8 h'; Ε28-5 10 mL/kg (RCUK) = 150 mL and 20 mL/kg (QRH/ANZCA) = 300 mL; Ε28-6 38 °C (MHAUS) / <38.5 °C (EMHG 2024)",
+  (function () { const mhK = v591R(`CrisisCard({ lang: "el", weight: "15", age: "5" })`, "mh"), hK = v591R(`CrisisCard({ lang: "el", weight: "15", age: "5" })`, "hemorrhage"), aK = v591R(`CrisisCard({ lang: "el", weight: "15", age: "5" })`, "anaphylaxis");
+    const mhN = v591R(`CrisisCard({ lang: "en", weight: "15", age: "" })`, "mh"), mhA = v591R(`CrisisCard({ lang: "el", weight: "70", age: "40" })`, "mh"), hA = v591R(`CrisisCard({ lang: "el", weight: "70", age: "40" })`, "hemorrhage");
+    return [mhK.includes("Ενήλικες: Ασβέστιο 10% 10 mL") && mhK.includes("Παιδιά (σε ανακοπή από υπερκαλιαιμία ΟΧΙ ασβέστιο") && mhN.includes("Adults: Calcium 10% 10 mL") && mhN.includes("Children (NO calcium in hyperkalaemic arrest"),
+      hK.includes("Ενήλικες: 1 g IV σε 10 min, μετά έγχυση 1 g σε 8 h.") && hK.includes("3–4 g σε ενήλικες (R29)") && !/1 g\/8h/.test(hK + hA),
+      !mhA.includes("Ενήλικες:") && !mhA.includes("Παιδιά (σε ανακοπή") && hA.includes("1 g IV σε 10 min, μετά έγχυση 1 g σε 8 h.") && !hA.includes("Ενήλικες:"),
+      aK.includes("Ενήλικες: 50 µg") && aK.includes("Ενήλικες: 500 µg IM") && aK.includes("παιδιά 10 mL/kg ανά bolus, επανάληψη κατά την ανταπόκριση (RCUK 2021) → 150 mL") && aK.includes("20 mL/kg (QRH/ANZCA) → 300 mL"),
+      mhA.includes("Διακοπή στους 38°C (MHAUS) / <38.5°C (EMHG 2024).") && !mhA.includes("Στόπ")].join(); })(), "true,true,true,true,true");
+check("v591 Ε28-2/3 + CPOC: periop steroids = hydrocortisone card (100 mg IV + 200 mg/24h for any procedure under GA/RA and endoscopy; bowel prep 100 mg IV then double oral); no 'Μικρή επέμβαση … διπλάσια'; bridging high-risk exception (ACCP 2022) el/en; periop diabetes 'CPOC 2023'",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const hc = run(`DRUGS.find((x) => x.id === "hydrocortisone").doses.find((x) => /γενική ή περιοχική/.test(x.el))`);
+    return [T.includes('"Κάθε επέμβαση με γενική ή περιοχική αναισθησία, και ενδοσκόπηση"') && hc.el.includes("επέμβαση με γενική ή περιοχική αναισθησία, και ενδοσκόπηση") && T.includes(" · αν η ανάρρωση είναι γρήγορη: διπλή από του στόματος δόση για 24 h.") && hc.fixed.includes("αν η ανάρρωση είναι γρήγορη: διπλή από του στόματος δόση για 24 h") && !T.includes("διπλάσια η συνήθης δόση από το στόμα για 24h") && !T.includes("double the usual oral dose for 24h"),
+      T.includes("Εξαίρεση — υψηλός θρομβοεμβολικός κίνδυνος (π.χ. μηχανική μιτροειδής ή παλαιάς γενιάς βαλβίδα, θρομβοεμβολή <3 μηνών): η ACCP 2022 προτείνει γεφύρωση· απόφαση με καρδιολόγο/αιματολόγο.") && T.includes("Exception — high thromboembolic risk"),
+      T.includes("Πηγές: CPOC 2023 · El-Boghdadly") && T.includes("Sources: CPOC 2023 · El-Boghdadly") && !T.includes("Πηγές: CPOC 2021")].join(); })(), "true,true,true");
+check("v591 thrombectomy: HOPE line right after the '<140 harmful' line (440, 140–160 / 100–140, 72 h, 60.0% vs 47.1%, does not change the recommendations), el/en same numbers; SNACC without 'IIa B'; DETERMINE 107(5); HOPE doi once",
+  (function () { const C = run("EVT_ANAES"), i = C.findIndex((c) => c[1].includes("HOPE")), h = C.findIndex((c) => c[1].includes("3: Harm, A"));
+    const nums = (x) => (x.match(/\d+(?:[.,]\d+)?/g) || []).join(" ");
+    const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    return [i === h + 1 && ["440 ασθενείς", "για 72 h ΣΑΠ 140–160 mmHg σε mTICI 2b και 100–140 mmHg σε mTICI 2c/3", "60.0% έναντι 47.1%", "δεν αλλάζει τις συστάσεις"].every((x) => C[i][1].includes(x)) && nums(C[i][1]) === nums(C[i][2]),
+      !C.some((c) => /IIa B/.test(c[1] + c[2])) && C.some((c) => c[1].includes("(SNACC 2014)·")),
+      T.includes("Neurology 2026;107(5):e218420") && T.split("doi:10.1001/jamaneurol.2026.1706").length === 2].join(); })(), "true,true,true");
+check("v592 crises, child 15 kg / 5 y: MH hyperkalaemia gluconate 7.5 mL, CaCl2 150 mg (MHAUS) / 3 mL (APLS), insulin 1.5 U + glucose 7.5 g; TXA 225 mg then 30 mg/h (RCPCH); fibrinogen local protocol; values match the calcium / insulin drug cards; adult 70 kg/40 y shows none",
+  (function () { const mh = v591R(`CrisisCard({ lang: "el", weight: "15", age: "5" })`, "mh"), hm = v591R(`CrisisCard({ lang: "el", weight: "15", age: "5" })`, "hemorrhage");
+    const mhA = v591R(`CrisisCard({ lang: "el", weight: "70", age: "40" })`, "mh"), hmA = v591R(`CrisisCard({ lang: "el", weight: "70", age: "40" })`, "hemorrhage");
+    const ca = run(`DRUGS.find((x) => x.id === "calcium").doses`), ins = run(`DRUGS.find((x) => x.id === "insulin_glucose").doses`);
+    const glu = ca.find((x) => /^Children — gluconate 10%, hyperkalaemia/.test(x.en)), cl = ca.find((x) => /^Children — CaCl₂ 10%/.test(x.en)), ip = ins.find((x) => /children \(ERC PLS 2025\)/.test(x.en));
+    return [mh.includes("γλυκονικό 10% 0.5 mL/kg (max 20 mL) = 7.5 mL") && mh.includes("CaCl₂ 10 mg/kg (MHAUS, max 2 g) = 150 mg") && mh.includes("0.2 mL/kg (APLS, max 10 mL) = 3 mL") && mh.includes("ινσουλίνη 0.1 U/kg (max 10 U) = 1.5 U") && mh.includes("γλυκόζη 0.5 g/kg (max 25 g) = 7.5 g"),
+      hm.includes("Παιδιά <12 ετών (RCPCH): 15 mg/kg σε 10 min (max 1 g) = 225 mg") && hm.includes("2 mg/kg/h για 8 h ή μέχρι να σταματήσει η αιμορραγία (max 1 g σε 8 h) = 30 mg/h") && hm.includes("Παιδιά: δόση ινωδογόνου κατά τοπικό πρωτόκολλο (η R29 αφορά ενήλικες)."),
+      glu.lo === 0.5 && glu.max === 20 && cl.lo === 0.2 && cl.max === 10 && ip.lo === 0.1 && ip.max === 10 && /5 mL\/kg \(max 250 mL\)/.test(ip.en),
+      !/Παιδιά \(|Παιδιά <12|δόση ινωδογόνου κατά τοπικό/.test(mhA + hmA)].join(); })(), "true,true,true,true");
+check("v593 V92-1/2: child TXA infusion capped (70 kg, no age → 125 mg/h; 15 kg → 30 mg/h), '(max 1 g σε 8 h)'; fibrinogen 'κατά τοπικό πρωτόκολλο (η R29 αφορά ενήλικες)' el/en",
+  (function () { const a = v591R(`CrisisCard({ lang: "el", weight: "70", age: "" })`, "hemorrhage"), b = v591R(`CrisisCard({ lang: "en", weight: "15", age: "5" })`, "hemorrhage");
+    return [a.includes("(max 1 g σε 8 h) = 125 mg/h") && a.includes("Παιδιά: δόση ινωδογόνου κατά τοπικό πρωτόκολλο (η R29 αφορά ενήλικες)."), b.includes("(max 1 g over 8 h) = 30 mg/h") && b.includes("Children: fibrinogen dose per local protocol (R29 refers to adults).") && !/no international guideline/.test(a + b)].join(); })(), "true,true");
+check("v593 Ε29: the 6 sources in Sources (Hans 2007, Findlay 2017 doi, Harada 1995 doi, Medicine 2018 e13727, Pacheco 2026 doi, HAT 2010 via AAGBI/SOBA), Vakiarou doi, Sabetian 21:201, Dodd 2024 once with doi, PREOP_REFS rendered as a Sources group, SmPC date rule, Krka 'updated 19 Jan 2026'",
+  (function () { const T = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "tabs.js"), "utf8").replace(/\\u([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const i = T.indexOf("function ReferencesCard"), R = T.slice(i, T.indexOf("\nfunction ", i + 10));
+    return [["Hans SS, Jareunpoon O. Prospective evaluation", "doi:10.1017/cjn.2017.210", "doi:10.1016/s0002-9610(99)80275-x", "Medicine (Baltimore) 2018;97(50):e13727", "Obstet Gynecol 2026;147(6):780–4 (online October 2025). doi:10.1097/AOG.0000000000006095", "HAT 2010 — enoxaparin thromboprophylaxis by weight, as reproduced in AAGBI/SOBA 2015"].every((x) => R.includes(x)),
+      R.includes("Cureus 2025;17(9):e91480. doi:10.7759/cureus.91480") && R.includes("BMC Anesthesiol 2021;21:201.") && R.split("Dodd A").length === 2 && R.includes("Anaesthesia 2024;79(5):535–41. doi:10.1111/anae.16206"),
+      /React\.createElement\(Group, \{ title: el \? "Προεγχειρητικός έλεγχος \(λίστα\)" : "Pre-operative checklist", items: PREOP_REFS \}\)/.test(R) && R.includes("data-smpc-dates") && R.includes("Ημερομηνία δίπλα σε SmPC: η αναθεώρηση του κειμένου (§10)."),
+      R.split("Dexamethasone Krka 3.3 mg/mL solution for injection/infusion (emc, updated 19 Jan 2026)").length === 3 && !R.includes("(emc, Dec 2024)\"")].join(); })(), "true,true,true,true");
 // Audit registry: every tool, drug, checklist, score and guideline in the app
 // must have an entry in audit/audit-registry.json (pending items are allowed).
 (function () {
